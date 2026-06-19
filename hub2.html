@@ -1,0 +1,1421 @@
+<!DOCTYPE html>
+<html lang="en" class="h-full">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Christite Hub | Alumni Mentorship & Referral Network</title>
+  <script src="https://cdn.tailwindcss.com"></script>
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link href="https://fonts.googleapis.com/css2?family=Fraunces:ital,opsz,wght@0,9..144,500;0,9..144,600;0,9..144,700;1,9..144,500;1,9..144,600&family=Inter:wght@400;500;600;700;800&display=swap" rel="stylesheet">
+  <style>
+    :root{
+      --navy:#14213D;--navy-light:#223658;--navy-deep:#0A1322;
+      --gold:#C9A24B;--gold-light:#E3C788;--gold-deep:#8F6F2E;
+      --cream:#FAF7F0;--ink:#1E2330;--line:#E7E0D0;
+    }
+    *{scroll-behavior:smooth;}
+    body{font-family:'Inter',sans-serif;background:var(--cream);color:var(--ink);}
+    h1,h2,h3,h4,.display{font-family:'Fraunces',serif;}
+
+    a:focus-visible,button:focus-visible,input:focus-visible,select:focus-visible,textarea:focus-visible,[tabindex]:focus-visible{
+      outline:3px solid var(--gold);outline-offset:2px;
+    }
+    @media(prefers-reduced-motion:reduce){
+      *{animation-duration:0.001ms!important;transition-duration:0.001ms!important;animation-iteration-count:1!important;}
+    }
+
+    /* REVEAL */
+    .reveal{opacity:0;transform:translateY(16px);transition:opacity .55s ease,transform .55s ease;}
+    .reveal.in-view{opacity:1;transform:translateY(0);}
+
+    /* TOAST */
+    .toast{transform:translateY(140%);transition:transform .35s cubic-bezier(.16,1,.3,1);}
+    .toast.show{transform:translateY(0);}
+
+    /* DIALOG */
+    dialog{border:none;border-radius:18px;padding:0;}
+    dialog::backdrop{background:rgba(10,19,34,.6);backdrop-filter:blur(3px);}
+    dialog{opacity:0;transform:translateY(12px) scale(.98);transition:opacity .25s ease,transform .25s ease;}
+    dialog[open]{opacity:1;transform:translateY(0) scale(1);}
+
+    /* DRAG */
+    .drag-over{outline:2px dashed var(--gold);outline-offset:4px;background:#FFF8E8;}
+    .dragging{opacity:.4;}
+
+    /* STATUS CHIPS */
+    .status-pending{background:#FFF3DA;color:#8A5B00;}
+    .status-confirmed{background:#DFF3E3;color:#1B6B33;}
+    .status-completed{background:#E4E7F0;color:#33415C;}
+    .status-cancelled{background:#FBE3E3;color:#A02020;}
+    .status-requested{background:#E3ECFB;color:#1E4FA0;}
+    .status-review{background:#FFF3DA;color:#8A5B00;}
+    .status-referred{background:#DFF3E3;color:#1B6B33;}
+    .status-declined{background:#FBE3E3;color:#A02020;}
+
+    input[type=date]::-webkit-calendar-picker-indicator{filter:invert(15%) sepia(20%) saturate(800%) hue-rotate(190deg);}
+    ::-webkit-scrollbar{width:10px;height:10px;}
+    ::-webkit-scrollbar-thumb{background:var(--gold-light);border-radius:99px;}
+
+    /* NAV */
+    .navlink{position:relative;padding-bottom:2px;transition:color .2s;}
+    .navlink.active-link{color:var(--gold-light)!important;}
+    .navlink.active-link::after{content:"";position:absolute;left:0;right:0;bottom:-6px;height:2px;background:var(--gold);border-radius:99px;}
+
+    /* SECTION EYEBROW */
+    .section-eyebrow{color:var(--gold);font-weight:700;letter-spacing:.14em;text-transform:uppercase;font-size:.7rem;margin-bottom:.5rem;}
+
+    /* PANEL */
+    .panel{background:#fff;border:1px solid #EFE9DC;border-radius:24px;padding:1.75rem;box-shadow:0 1px 2px rgba(20,33,61,.03);}
+    @media(min-width:768px){.panel{padding:2.75rem;}}
+
+    /* HERO */
+    .hero-shell{
+      position:relative;overflow:hidden;border-radius:28px;
+      background:radial-gradient(900px 480px at 85% 8%,rgba(201,162,75,.16),transparent 60%),
+        linear-gradient(160deg,var(--navy-light),var(--navy) 45%,var(--navy-deep) 100%);
+      box-shadow:0 30px 60px -25px rgba(10,19,34,.5);
+    }
+    .hero-grid-tex{
+      position:absolute;inset:0;
+      background-image:radial-gradient(rgba(255,255,255,.06) 1px,transparent 1.4px);
+      background-size:24px 24px;
+      -webkit-mask-image:radial-gradient(ellipse 90% 80% at 25% 25%,black 35%,transparent 85%);
+      mask-image:radial-gradient(ellipse 90% 80% at 25% 25%,black 35%,transparent 85%);
+      pointer-events:none;
+    }
+    .eyebrow{color:var(--gold-light);font-size:.72rem;font-weight:600;letter-spacing:.18em;text-transform:uppercase;margin-bottom:1rem;opacity:0;animation:fadeUp .6s ease forwards;animation-delay:.05s;}
+    .hero-headline{font-weight:600;line-height:.98;font-size:clamp(2.6rem,5.4vw,4.1rem);color:var(--cream);letter-spacing:-.01em;opacity:0;animation:fadeUp .7s ease forwards;animation-delay:.18s;}
+    .hero-headline .accent{font-style:italic;color:var(--gold-light);font-weight:500;}
+    @keyframes fadeUp{from{opacity:0;transform:translateY(14px);}to{opacity:1;transform:translateY(0);}}
+    .hero-sub{color:#C7D0E2;font-size:1.06rem;max-width:30rem;margin-top:1.3rem;opacity:0;animation:fadeUp .7s ease forwards;animation-delay:.32s;}
+    .hero-ctas{margin-top:2rem;display:flex;gap:.9rem;flex-wrap:wrap;opacity:0;animation:fadeUp .7s ease forwards;animation-delay:.44s;}
+    .hero-stats{margin-top:3rem;display:flex;gap:2.6rem;flex-wrap:wrap;opacity:0;animation:fadeUp .7s ease forwards;animation-delay:.56s;}
+    .stat-num{display:block;font-family:'Fraunces',serif;font-size:2.1rem;font-weight:600;color:var(--cream);}
+    .stat-label{display:block;font-size:.78rem;color:#9FACC9;margin-top:.15rem;}
+
+    .btn-primary{background:var(--gold);color:var(--navy);font-weight:700;padding:.85rem 1.6rem;border-radius:11px;display:inline-flex;align-items:center;gap:.5rem;transition:transform .2s ease,box-shadow .2s ease,background .2s ease;}
+    .btn-primary:hover{transform:translateY(-2px);box-shadow:0 14px 24px -10px rgba(201,162,75,.55);background:var(--gold-light);}
+    .btn-ghost{border:1.5px solid rgba(250,247,240,.35);color:var(--cream);font-weight:600;padding:.82rem 1.5rem;border-radius:11px;transition:background .2s ease,border-color .2s ease,transform .2s ease;}
+    .btn-ghost:hover{background:rgba(250,247,240,.08);border-color:rgba(250,247,240,.6);transform:translateY(-2px);}
+
+    /* hero preview card */
+    .hero-preview-wrap{opacity:0;animation:fadeUp .8s ease forwards;animation-delay:.5s;}
+    .hero-preview-shadow{position:absolute;inset:0;transform:translate(14px,14px);background:rgba(250,247,240,.08);border:1px solid rgba(250,247,240,.14);border-radius:20px;}
+    .hero-preview-card{position:relative;background:#fff;border-radius:20px;box-shadow:0 24px 48px -20px rgba(10,19,34,.55);padding:1.5rem;}
+
+    /* ticker */
+    .hero-ticker{position:relative;border-top:1px solid rgba(250,247,240,.12);background:linear-gradient(90deg,rgba(201,162,75,.14),rgba(201,162,75,.05));overflow:hidden;}
+    .ticker-track{display:flex;width:max-content;animation:tickerScroll 36s linear infinite;padding:.7rem 0;}
+    .hero-ticker:hover .ticker-track{animation-play-state:paused;}
+    @keyframes tickerScroll{from{transform:translateX(0);}to{transform:translateX(-50%);}}
+    .ticker-item{display:flex;align-items:center;gap:.6rem;color:var(--gold-light);font-size:.78rem;font-weight:600;letter-spacing:.02em;white-space:nowrap;padding:0 1.6rem;}
+    .ticker-item .dot{width:4px;height:4px;border-radius:99px;background:var(--gold-light);opacity:.6;}
+
+    /* step cards */
+    .step-card{background:var(--cream);border:1px solid #EFE9DC;border-radius:16px;padding:1.5rem;transition:transform .2s ease,box-shadow .2s ease;}
+    .step-card:hover{transform:translateY(-3px);box-shadow:0 14px 24px -16px rgba(20,33,61,.22);}
+    .step-num{font-family:'Fraunces',serif;font-style:italic;color:var(--gold);font-size:.95rem;}
+
+    /* mentor cards */
+    .mentor-card{background:#fff;border:1px solid #EFE9DC;border-radius:16px;padding:1rem;display:flex;flex-direction:column;gap:.65rem;transition:transform .2s ease,box-shadow .2s ease,border-color .2s ease;}
+    .mentor-card:hover{transform:translateY(-3px);box-shadow:0 16px 28px -16px rgba(20,33,61,.28);border-color:var(--gold-light);}
+    .ring-progress{transition:stroke-dashoffset 1s cubic-bezier(.16,1,.3,1);}
+    .chip{font-size:10.5px;font-weight:600;padding:.22rem .55rem;border-radius:99px;background:rgba(20,33,61,.06);color:var(--navy);white-space:nowrap;}
+    .icon-btn{width:2rem;height:2rem;display:flex;align-items:center;justify-content:center;border-radius:999px;transition:background .2s ease,color .2s ease,transform .15s ease;}
+    .icon-btn:hover{transform:scale(1.08);}
+
+    .compare-label{font-size:.72rem;font-weight:700;text-transform:uppercase;letter-spacing:.05em;color:#9098A8;padding:.85rem .9rem;border-bottom:1px solid #EFE9DC;position:sticky;left:0;background:#fff;}
+    .compare-cell{padding:.85rem .9rem;border-bottom:1px solid #EFE9DC;font-size:.85rem;border-left:1px solid #F3EEE2;}
+
+    /* section visibility */
+    .view{display:none;}
+    .view.active{display:block;}
+
+    /* shortlist tray */
+    .tray-row{transition:transform .2s ease,opacity .2s ease;}
+
+    /* GEOLOCATION badge */
+    .geo-badge{display:inline-flex;align-items:center;gap:.4rem;font-size:.78rem;font-weight:600;padding:.35rem .75rem;border-radius:99px;border:1px solid rgba(201,162,75,.4);color:var(--gold-deep);background:rgba(201,162,75,.08);}
+
+    /* FILE DROP ZONE */
+    .file-drop-zone{border:2px dashed #D1C9B8;border-radius:14px;padding:2rem 1.5rem;text-align:center;transition:border-color .2s,background .2s;cursor:pointer;}
+    .file-drop-zone.drag-over{border-color:var(--gold);background:#FFFBF0;}
+    .file-drop-zone.has-file{border-color:var(--gold);background:#F7F5EE;}
+
+    /* NOTIFICATION BANNER */
+    .notif-banner{display:none;align-items:center;gap:.75rem;background:#FFF8E8;border:1px solid rgba(201,162,75,.4);border-radius:12px;padding:.75rem 1rem;font-size:.82rem;color:var(--navy);}
+    .notif-banner.show{display:flex;}
+
+    /* API BADGE */
+    .api-badge{display:inline-flex;align-items:center;gap:.3rem;font-size:9px;font-weight:700;letter-spacing:.08em;text-transform:uppercase;padding:.18rem .5rem;border-radius:4px;background:rgba(20,33,61,.07);color:var(--navy-light);}
+  </style>
+</head>
+<body class="min-h-screen">
+
+<!-- SVG defs -->
+<svg width="0" height="0" style="position:absolute" aria-hidden="true">
+  <defs>
+    <linearGradient id="goldGrad" x1="0%" y1="0%" x2="100%" y2="100%">
+      <stop offset="0%" stop-color="#E3C788"/>
+      <stop offset="100%" stop-color="#C9A24B"/>
+    </linearGradient>
+  </defs>
+</svg>
+
+<!-- ===== HEADER ===== -->
+<header class="sticky top-0 z-40 shadow-lg" style="background:var(--navy);">
+  <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
+    <div class="flex justify-between h-20 items-center">
+      <button class="flex items-center gap-3" data-view="landing" aria-label="Christite Hub home">
+        <span id="headerBrandMark" class="w-10 h-10 flex items-center justify-center"></span>
+        <div class="text-left">
+          <span class="block text-xl font-semibold display" style="color:var(--cream);">Christite Hub</span>
+          <span class="block text-[10px] font-semibold tracking-widest uppercase" style="color:var(--gold);">Alumni Network</span>
+        </div>
+      </button>
+
+      <nav class="hidden md:flex items-center gap-7 text-sm font-medium h-full" aria-label="Main navigation">
+        <button class="navlink hover:text-gold" style="color:var(--cream);" data-view="landing">Home</button>
+        <button class="navlink hover:text-gold" style="color:var(--cream);" data-view="browse">Browse Mentors</button>
+        <button class="navlink hover:text-gold" style="color:var(--cream);" data-view="referrals">Request Referral</button>
+        <button class="navlink hover:text-gold" style="color:var(--cream);" data-view="dashboard">My Dashboard</button>
+        <button class="navlink hover:text-gold" style="color:var(--cream);" data-view="timeline">Activity</button>
+      </nav>
+
+      <div class="flex items-center gap-3">
+        <!-- Geo badge in header -->
+        <span id="headerGeoBadge" class="hidden sm:flex geo-badge">
+          <span class="w-3.5 h-3.5 inline-flex" id="geoIcon"></span>
+          <span id="headerGeoText">Locating…</span>
+        </span>
+        <button id="shortlistBtn" class="relative hidden sm:flex items-center gap-2 text-sm rounded-full pl-3 pr-2 py-1.5 hover:opacity-80 transition" style="border:1px solid rgba(201,162,75,.5);color:var(--cream);" aria-label="Open shortlist tray">
+          <span class="w-4 h-4 inline-flex" id="shortlistStarIcon"></span>
+          Shortlist <span id="shortlistCount" class="rounded-full text-xs font-bold w-5 h-5 flex items-center justify-center" style="background:var(--gold);color:var(--navy);">0</span>
+        </button>
+        <button id="hamburger" class="md:hidden w-7 h-7" style="color:var(--cream);" aria-label="Toggle menu" aria-expanded="false">
+          <span class="icon w-full h-full" data-icon="menu"></span>
+        </button>
+      </div>
+    </div>
+  </div>
+
+  <nav id="mobileDrawer" class="md:hidden hidden border-t px-5 py-3" style="background:var(--navy-light);border-color:rgba(255,255,255,.1);" aria-label="Mobile navigation">
+    <ul class="flex flex-col gap-3 text-sm font-medium">
+      <li><button class="navlink" style="color:var(--cream);" data-view="landing">Home</button></li>
+      <li><button class="navlink" style="color:var(--cream);" data-view="browse">Browse Mentors</button></li>
+      <li><button class="navlink" style="color:var(--cream);" data-view="referrals">Request Referral</button></li>
+      <li><button class="navlink" style="color:var(--cream);" data-view="dashboard">My Dashboard</button></li>
+      <li><button class="navlink" style="color:var(--cream);" data-view="timeline">Activity</button></li>
+      <li><button id="shortlistBtnMobile" class="navlink" style="color:var(--cream);">Shortlist (<span id="shortlistCountMobile">0</span>)</button></li>
+    </ul>
+  </nav>
+</header>
+
+<main class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-6">
+
+  <!-- ====================================================
+       VIEW 1: LANDING
+       ==================================================== -->
+  <section id="view-landing" class="view active space-y-6">
+
+    <!-- GEOLOCATION BANNER — HTML5 Geolocation API -->
+    <div id="geoBanner" class="notif-banner">
+      <span class="w-5 h-5 shrink-0 inline-flex" id="geoBannerIcon"></span>
+      <div class="flex-1 min-w-0">
+        <span id="geoBannerText">Checking your distance to Christ University…</span>
+      </div>
+      <button id="dismissGeo" class="shrink-0 text-gray-400 hover:text-gray-600 w-4 h-4"><span class="icon w-full h-full" data-icon="close"></span></button>
+    </div>
+
+    <!-- HERO -->
+    <div class="hero-shell mt-2 mb-4">
+      <div class="hero-grid-tex"></div>
+      <div class="grid lg:grid-cols-2 gap-10 items-center px-7 md:px-14 pt-14 md:pt-16 pb-12 relative z-10">
+        <div>
+          <p class="eyebrow">Christite Hub · Alumni Connect · Christ University</p>
+          <h1 class="hero-headline">Connect. <span class="accent">Learn.</span> Grow.</h1>
+          <p class="hero-sub">Students meet Christ alumni for mentorship, referrals, and paid 1:1 skill sessions — all within one trusted network.</p>
+          <div class="hero-ctas">
+            <button class="btn-primary" data-view="browse">Find Mentors <span class="icon w-4 h-4" data-icon="arrowRight"></span></button>
+            <button class="btn-ghost" data-view="referrals">Request a Referral</button>
+          </div>
+          <div class="hero-stats">
+            <div><span class="stat-num"><span class="count-up" data-count="240">0</span>+</span><span class="stat-label">Alumni</span></div>
+            <div><span class="stat-num"><span class="count-up" data-count="48">0</span></span><span class="stat-label">Sessions this month</span></div>
+            <div><span class="stat-num"><span class="count-up" data-count="100">0</span>k+</span><span class="stat-label">Community</span></div>
+          </div>
+        </div>
+        <div class="hero-preview-wrap relative mx-auto w-full max-w-[360px]">
+          <div class="hero-preview-shadow" aria-hidden="true"></div>
+          <div class="hero-preview-card">
+            <p class="text-[11px] font-bold uppercase tracking-wide mb-3" style="color:var(--gold);">Today's top match</p>
+            <div class="flex items-center gap-3 mb-4">
+              <div class="w-11 h-11 shrink-0 rounded-full flex items-center justify-center font-semibold display text-sm" style="background:var(--navy);color:var(--cream);">AR</div>
+              <div class="min-w-0 flex-1">
+                <p class="font-semibold leading-tight" style="color:var(--navy);">Ananya Rao</p>
+                <p class="text-xs text-gray-500 truncate">Senior PM · Razorpay</p>
+              </div>
+              <div class="relative w-11 h-11 shrink-0" id="heroMatchRing">
+                <span class="absolute inset-0 flex items-center justify-center text-[11px] font-bold" style="color:var(--navy);">96%</span>
+              </div>
+            </div>
+            <div class="flex flex-wrap gap-1.5 mb-4">
+              <span class="chip">PM Interviews</span><span class="chip">Resume Review</span>
+            </div>
+            <div class="flex items-center justify-between text-sm mb-4">
+              <span class="font-semibold" style="color:var(--navy);">₹799<span class="text-gray-400 font-normal">/session</span></span>
+              <span class="text-gray-500">★ 4.8</span>
+            </div>
+            <button class="w-full text-sm font-semibold py-2.5 rounded-lg hover:opacity-90 transition" style="background:var(--navy);color:var(--cream);" data-view="browse">See all mentors</button>
+          </div>
+        </div>
+      </div>
+      <div class="hero-ticker" aria-hidden="true">
+        <div class="ticker-track" id="tickerTrack"></div>
+      </div>
+    </div>
+
+    <!-- HOW IT WORKS -->
+    <article class="panel reveal">
+      <p class="section-eyebrow">How it works</p>
+      <h2 class="display text-3xl font-semibold mb-8" style="color:var(--navy);">Four steps from search to session.</h2>
+      <div class="grid sm:grid-cols-2 lg:grid-cols-4 gap-5">
+        <div class="step-card">
+          <span class="step-num">01</span>
+          <div class="w-9 h-9 my-3" style="color:var(--navy);"><span class="icon w-full h-full" data-icon="search"></span></div>
+          <h3 class="font-semibold mb-1" style="color:var(--navy);">Search &amp; filter</h3>
+          <p class="text-sm text-gray-500">Find mentors by domain, company, or name.</p>
+        </div>
+        <div class="step-card">
+          <span class="step-num">02</span>
+          <div class="w-9 h-9 my-3" style="color:var(--navy);"><span class="icon w-full h-full" data-icon="target"></span></div>
+          <h3 class="font-semibold mb-1" style="color:var(--navy);">See your Match Score</h3>
+          <p class="text-sm text-gray-500">A live score blends domain fit, rating, and availability.</p>
+        </div>
+        <div class="step-card">
+          <span class="step-num">03</span>
+          <div class="w-9 h-9 my-3" style="color:var(--navy);"><span class="icon w-full h-full" data-icon="calendar"></span></div>
+          <h3 class="font-semibold mb-1" style="color:var(--navy);">Book a slot</h3>
+          <p class="text-sm text-gray-500">Pick a time, upload your resume, and add it to your calendar.</p>
+        </div>
+        <div class="step-card">
+          <span class="step-num">04</span>
+          <div class="w-9 h-9 my-3" style="color:var(--navy);"><span class="icon w-full h-full" data-icon="check"></span></div>
+          <h3 class="font-semibold mb-1" style="color:var(--navy);">Track your referral</h3>
+          <p class="text-sm text-gray-500">Follow each request from sent to referred.</p>
+        </div>
+      </div>
+    </article>
+
+    <!-- SESSION STORAGE — persisted session preferences notice -->
+    <article class="panel reveal" id="sessionRestoreNotice" style="display:none;">
+      <div class="flex items-start gap-4">
+        <span class="w-8 h-8 shrink-0 mt-0.5 inline-flex" id="sessionNoticeIcon" style="color:var(--gold);"></span>
+        <div class="flex-1">
+          <div class="flex items-center gap-2 mb-1">
+            <h3 class="font-semibold" style="color:var(--navy);">Session restored</h3>
+          </div>
+          <p class="text-sm text-gray-500" id="sessionRestoreText"></p>
+        </div>
+        <button id="clearSession" class="text-xs text-gray-400 hover:text-red-500 transition px-3 py-1.5 border border-gray-200 rounded-lg">Clear session</button>
+      </div>
+    </article>
+
+    <!-- NEARBY CU CAMPUS (Geolocation) -->
+    <article class="panel reveal" id="geoPanel">
+      <div class="flex items-start gap-4">
+        <span class="w-10 h-10 shrink-0 inline-flex rounded-xl items-center justify-center" style="background:rgba(201,162,75,.1);color:var(--gold);">
+          <span class="w-5 h-5 icon" data-icon="mapPin"></span>
+        </span>
+        <div class="flex-1">
+          <div class="flex items-center gap-2 mb-1 flex-wrap">
+            <h3 class="font-semibold" style="color:var(--navy);">Your distance to Christ University</h3>
+          </div>
+          <p class="text-sm text-gray-500 mb-3">We use your location to show how far you are from the Bengaluru Central Campus — and highlight alumni in your city.</p>
+          <div id="geoResult" class="text-sm text-gray-400 italic">Click below to check your location.</div>
+          <button id="geoBtn" class="mt-3 text-sm font-semibold px-4 py-2 rounded-lg transition" style="background:var(--navy);color:var(--cream);">
+            <span class="inline-flex items-center gap-2"><span class="w-4 h-4 icon" data-icon="mapPin"></span> Detect my location</span>
+          </button>
+        </div>
+      </div>
+    </article>
+
+  </section>
+
+  <!-- ====================================================
+       VIEW 2: BROWSE MENTORS
+       ==================================================== -->
+  <section id="view-browse" class="view space-y-6">
+    <article class="panel reveal">
+      <p class="section-eyebrow">126 alumni active this week</p>
+      <h2 class="display text-3xl font-semibold mb-2" style="color:var(--navy);">Browse Mentors</h2>
+      <p class="text-gray-600 mb-7">Search, filter, and let Smart Match surface the best fit for you.</p>
+
+      <!-- Search + filters -->
+      <div class="flex flex-col lg:flex-row gap-3 mb-3">
+        <div class="relative flex-1">
+          <span class="absolute left-3 top-1/2 -translate-y-1/2 w-4 h-4 text-gray-400"><span class="icon w-full h-full" data-icon="search"></span></span>
+          <input id="searchInput" type="text" placeholder="Search by name or company…" class="w-full border border-gray-300 rounded-lg pl-9 pr-4 py-2.5 outline-none" aria-label="Search mentors">
+        </div>
+        <div class="relative">
+          <span class="absolute left-3 top-1/2 -translate-y-1/2 w-4 h-4 text-gray-400"><span class="icon w-full h-full" data-icon="sliders"></span></span>
+          <select id="domainFilter" class="border border-gray-300 rounded-lg pl-9 pr-8 py-2.5 outline-none" aria-label="Filter by domain">
+            <option value="">All domains</option>
+            <option>Product Management</option>
+            <option>Data Science</option>
+            <option>Investment Banking</option>
+            <option>UX Design</option>
+            <option>Consulting</option>
+            <option>Software Engineering</option>
+          </select>
+        </div>
+        <div class="relative">
+          <span class="absolute left-3 top-1/2 -translate-y-1/2 w-4 h-4 text-gray-400"><span class="icon w-full h-full" data-icon="sort"></span></span>
+          <select id="sortFilter" class="border border-gray-300 rounded-lg pl-9 pr-8 py-2.5 outline-none" aria-label="Sort mentors">
+            <option value="match">Sort: Best match</option>
+            <option value="price-asc">Sort: Price (low→high)</option>
+            <option value="price-desc">Sort: Price (high→low)</option>
+            <option value="rating">Sort: Rating</option>
+            <option value="soonest">Sort: Soonest availability</option>
+          </select>
+        </div>
+      </div>
+      <div class="flex items-center justify-between flex-wrap gap-2 mb-6">
+        <p id="resultsCount" class="text-sm text-gray-500"></p>
+        <p class="text-xs text-gray-400 flex items-center gap-1.5"><span class="w-3.5 h-3.5 inline-flex"><span class="icon w-full h-full" data-icon="info"></span></span>Match score blends domain fit, rating, and how soon a mentor is free.</p>
+      </div>
+
+      <!-- Drag shortlist tip -->
+      <div class="flex items-center gap-2 mb-4 p-3 rounded-xl text-xs" style="background:rgba(201,162,75,.07);border:1px dashed rgba(201,162,75,.4);">
+        <span class="w-4 h-4 inline-flex shrink-0" style="color:var(--gold);"><span class="icon w-full h-full" data-icon="star"></span></span>
+        <span style="color:var(--navy-light);">Drag any mentor card into the <strong>Shortlist tray</strong> on the right, or tap ★ to compare up to 4 mentors side by side.</span>
+      </div>
+
+      <div class="grid grid-cols-1 lg:grid-cols-12 gap-6 items-start">
+        <div id="mentorGrid" class="lg:col-span-9 grid sm:grid-cols-2 gap-4" aria-live="polite"></div>
+
+        <!-- Shortlist sidebar tray — Drag & Drop API drop zone -->
+        <aside id="shortlistSideTray" class="lg:col-span-3 bg-white p-5 rounded-xl border-2 border-dashed border-gray-300 flex flex-col gap-4 sticky top-28" aria-label="Mentor shortlist tray">
+          <div>
+            <h3 class="font-semibold display mb-1 flex items-center justify-between" style="color:var(--navy);">
+              Shortlist <span class="text-xs font-mono font-bold px-2 py-0.5 rounded" style="background:rgba(201,162,75,.1);color:var(--gold-deep);">Tray</span>
+            </h3>
+            <p class="text-[11px] text-gray-500">Drag cards here or tap ★ to compare up to 4 mentors.</p>
+          </div>
+          <div class="flex gap-2">
+            <button id="compareBtn" disabled class="flex-1 flex items-center justify-center gap-1.5 text-xs font-semibold py-2 rounded-lg disabled:opacity-30 disabled:cursor-not-allowed transition" style="background:var(--navy);color:var(--cream);"><span class="w-3.5 h-3.5"><span class="icon w-full h-full" data-icon="columns"></span></span> Compare</button>
+            <button id="clearShortlistBtn" class="flex items-center justify-center gap-1.5 text-xs font-semibold border border-gray-200 text-gray-500 px-3 py-2 rounded-lg hover:bg-gray-50 transition">Clear</button>
+          </div>
+          <div id="shortlistDrop" class="flex-1 overflow-y-auto space-y-3 min-h-[80px] border-2 border-dashed border-transparent rounded-xl p-1 transition-colors">
+            <p id="shortlistEmpty" class="text-sm text-gray-400 text-center mt-4">No mentors shortlisted yet.<br>Drag a card here, or tap ★.</p>
+          </div>
+        </aside>
+      </div>
+    </article>
+  </section>
+
+  <!-- ====================================================
+       VIEW 3: REQUEST REFERRAL
+       ==================================================== -->
+  <section id="view-referrals" class="view space-y-6">
+    <article class="panel reveal">
+      <p class="section-eyebrow">Referrals</p>
+      <h2 class="display text-3xl font-semibold mb-2" style="color:var(--navy);">Request a Referral</h2>
+      <p class="text-gray-600 mb-8">Ask an alumnus at your target company to refer you. We auto-detect duplicate requests so you never spam the same mentor.</p>
+
+      <div class="grid lg:grid-cols-2 gap-10">
+        <div>
+          <!-- Resume Upload — File Drag & Drop API + FileReader API -->
+          <div class="mb-6">
+            <div class="flex items-center justify-between mb-2">
+              <label class="block text-sm font-semibold" style="color:var(--navy);">Upload your Resume</label>
+            </div>
+            <div id="resumeDropZone" class="file-drop-zone" role="button" tabindex="0" aria-label="Resume upload drop zone">
+              <span class="w-10 h-10 mx-auto mb-2 inline-flex" id="resumeDropIcon" style="color:var(--gold);"></span>
+              <p class="text-sm font-medium" style="color:var(--navy);" id="resumeDropLabel">Drag &amp; drop your resume here</p>
+              <p class="text-xs text-gray-400 mt-1">or <button type="button" id="resumePickBtn" class="underline" style="color:var(--navy);">browse files</button> · PDF or DOCX · max 5 MB</p>
+              <input type="file" id="resumeInput" accept=".pdf,.doc,.docx,application/pdf,application/msword,application/vnd.openxmlformats-officedocument.wordprocessingml.document" class="hidden" aria-label="Upload resume file">
+            </div>
+            <div id="resumePreview" class="hidden mt-3 border border-gray-200 rounded-xl p-3 flex items-start gap-3">
+              <span class="w-8 h-8 shrink-0 rounded-lg inline-flex items-center justify-center" style="background:rgba(201,162,75,.12);color:var(--gold);"><span class="icon w-5 h-5" data-icon="file"></span></span>
+              <div class="flex-1 min-w-0">
+                <p id="resumeFileName" class="text-sm font-semibold truncate" style="color:var(--navy);"></p>
+                <p id="resumeFileSize" class="text-xs text-gray-400"></p>
+                <p id="resumeFileNote" class="text-xs mt-0.5" style="color:var(--gold-deep);"></p>
+              </div>
+              <button id="removeResume" class="text-gray-400 hover:text-red-500 w-5 h-5 shrink-0"><span class="icon w-full h-full" data-icon="close"></span></button>
+            </div>
+          </div>
+
+          <form id="referralForm" class="bg-white border border-gray-100 rounded-2xl shadow-sm p-6 space-y-4" novalidate>
+            <div>
+              <label class="block text-sm font-medium mb-1" for="refCompany">Target company</label>
+              <input id="refCompany" name="refCompany" type="text" required placeholder="e.g. Razorpay" class="w-full border border-gray-300 rounded-lg px-3 py-2.5 outline-none">
+              <p class="error-msg text-xs text-red-600 mt-1 hidden"></p>
+            </div>
+            <div>
+              <label class="block text-sm font-medium mb-1" for="refRole">Target role</label>
+              <input id="refRole" name="refRole" type="text" required placeholder="e.g. Associate Product Manager" class="w-full border border-gray-300 rounded-lg px-3 py-2.5 outline-none">
+              <p class="error-msg text-xs text-red-600 mt-1 hidden"></p>
+            </div>
+            <div>
+              <label class="block text-sm font-medium mb-1" for="refMentor">Ask this alumnus</label>
+              <select id="refMentor" name="refMentor" required class="w-full border border-gray-300 rounded-lg px-3 py-2.5 outline-none">
+                <option value="">Select an alumnus…</option>
+              </select>
+              <p class="error-msg text-xs text-red-600 mt-1 hidden"></p>
+            </div>
+            <div>
+              <label class="block text-sm font-medium mb-1" for="refMessage">Why you? <span class="text-gray-400 font-normal">(min. 20 characters)</span></label>
+              <textarea id="refMessage" name="refMessage" required minlength="20" rows="4" placeholder="Briefly explain your fit for this role…" class="w-full border border-gray-300 rounded-lg px-3 py-2.5 outline-none"></textarea>
+              <div class="flex justify-between mt-1">
+                <p class="error-msg text-xs text-red-600 hidden"></p>
+                <span id="charCount" class="text-xs text-gray-400 ml-auto">0 / 20 min</span>
+              </div>
+            </div>
+            <div id="duplicateWarning" class="hidden bg-amber-50 border border-amber-300 text-amber-800 text-sm rounded-lg px-4 py-3"></div>
+            <button type="submit" class="w-full font-semibold py-3 rounded-lg hover:opacity-90 transition flex items-center justify-center gap-2" style="background:var(--navy);color:var(--cream);">Send Referral Request <span class="icon w-4 h-4" data-icon="arrowRight"></span></button>
+          </form>
+        </div>
+
+        <div>
+          <h3 class="display text-lg font-semibold mb-3" style="color:var(--navy);">Your Referral Requests</h3>
+          <div id="referralList" class="space-y-3" aria-live="polite"></div>
+        </div>
+      </div>
+    </article>
+  </section>
+
+  <!-- ====================================================
+       VIEW 4: DASHBOARD
+       ==================================================== -->
+  <section id="view-dashboard" class="view space-y-6">
+    <article class="panel reveal">
+      <p class="section-eyebrow">My Dashboard</p>
+      <h2 class="display text-3xl font-semibold mb-2" style="color:var(--navy);">Everything in one place</h2>
+      <p class="text-gray-600 mb-8">Track the sessions you've booked and the referrals you've requested.</p>
+
+      <!-- Session storage draft notice -->
+      <div id="draftNotice" class="hidden mb-5 p-4 rounded-xl border flex items-center gap-3" style="background:#FFF8E8;border-color:rgba(201,162,75,.3);">
+        <span class="w-5 h-5 shrink-0" id="draftNoticeIcon" style="color:var(--gold);"></span>
+        <div class="flex-1">
+          <span class="text-sm font-semibold" style="color:var(--navy);">Draft booking found in this session</span>
+          <p id="draftNoticeText" class="text-xs text-gray-500 mt-0.5"></p>
+        </div>
+        <button id="restoreDraft" class="text-xs font-semibold px-3 py-1.5 rounded-lg transition" style="background:var(--navy);color:var(--cream);">Restore</button>
+        <button id="discardDraft" class="text-xs text-gray-400 hover:text-red-500">Discard</button>
+      </div>
+
+      <div class="flex flex-wrap gap-3 mb-6">
+        <select id="bookingStatusFilter" class="border border-gray-300 rounded-lg px-3 py-2 text-sm">
+          <option value="">All booking statuses</option>
+          <option value="Pending">Pending</option>
+          <option value="Confirmed">Confirmed</option>
+          <option value="Completed">Completed</option>
+        </select>
+      </div>
+
+      <h3 class="font-semibold mb-3" style="color:var(--navy);">Sessions Booked</h3>
+      <div id="bookingList" class="grid sm:grid-cols-2 gap-4 mb-12" aria-live="polite"></div>
+
+      <h3 class="font-semibold mb-3" style="color:var(--navy);">Referral Requests</h3>
+      <div id="dashboardReferralList" class="grid sm:grid-cols-2 gap-4" aria-live="polite"></div>
+    </article>
+  </section>
+
+  <!-- ====================================================
+       VIEW 5: ACTIVITY TIMELINE
+       ==================================================== -->
+  <section id="view-timeline" class="view mb-10">
+    <article class="panel reveal">
+      <p class="section-eyebrow">Activity</p>
+      <h2 class="display text-3xl font-semibold mb-2" style="color:var(--navy);">Activity Timeline</h2>
+      <p class="text-gray-600 mb-8">A chronological record of everything you've done on Christite Hub.</p>
+      <ol id="timelineList" class="relative pl-6 space-y-8" style="border-left:2px solid rgba(201,162,75,.4);" aria-live="polite"></ol>
+    </article>
+  </section>
+
+</main>
+
+<!-- ===== SHORTLIST PANEL (slide-over) ===== -->
+<aside id="shortlistTray" class="fixed top-0 right-0 h-full w-96 max-w-[90vw] bg-white shadow-2xl translate-x-full transition-transform duration-300 z-50 flex flex-col" aria-label="Mentor shortlist slide-over">
+  <div class="px-5 py-4 flex justify-between items-center" style="background:var(--navy);color:var(--cream);">
+    <h3 class="font-semibold display">Your Shortlist</h3>
+    <button id="closeShortlist" aria-label="Close shortlist" class="w-6 h-6"><span class="icon w-full h-full" data-icon="close"></span></button>
+  </div>
+  <div class="px-5 pt-3">
+    <p class="text-xs text-gray-500">Drag mentor cards here or use ★ to compare before booking.</p>
+  </div>
+  <div class="flex gap-2 px-5 pt-3">
+    <button id="compareBtnTray" disabled class="flex-1 flex items-center justify-center gap-1.5 text-xs font-semibold py-2 rounded-lg disabled:opacity-30 disabled:cursor-not-allowed transition" style="background:var(--navy);color:var(--cream);"><span class="w-3.5 h-3.5"><span class="icon w-full h-full" data-icon="columns"></span></span> Compare</button>
+    <button id="clearShortlistBtnTray" class="flex items-center justify-center gap-1.5 text-xs font-semibold border border-gray-200 text-gray-500 px-3 py-2 rounded-lg hover:bg-gray-50 transition">Clear all</button>
+  </div>
+  <div id="shortlistTrayDrop" class="flex-1 overflow-y-auto p-5 space-y-3 border-4 border-dashed border-transparent transition-colors">
+    <p id="shortlistTrayEmpty" class="text-sm text-gray-400 text-center mt-10">No mentors shortlisted yet.</p>
+  </div>
+</aside>
+<div id="shortlistOverlay" class="fixed inset-0 bg-black/30 hidden z-40"></div>
+
+<!-- ===== BOOKING MODAL ===== -->
+<dialog id="bookingDialog" class="w-full max-w-lg">
+  <div class="bg-white rounded-2xl overflow-hidden">
+    <div class="px-6 py-5 flex justify-between items-start" style="background:var(--navy);color:var(--cream);">
+      <div>
+        <h3 id="modalMentorName" class="display text-xl font-semibold"></h3>
+        <p id="modalMentorRole" class="text-sm mt-0.5" style="color:var(--gold);"></p>
+      </div>
+      <button id="closeModal" aria-label="Close booking dialog" class="w-6 h-6 shrink-0"><span class="icon w-full h-full" data-icon="close"></span></button>
+    </div>
+    <div class="px-6 py-5 max-h-[70vh] overflow-y-auto">
+      <p id="modalMentorBio" class="text-sm text-gray-600 mb-4"></p>
+      <div id="modalTags" class="flex flex-wrap gap-2 mb-5"></div>
+
+      <form id="bookingForm" novalidate class="space-y-4">
+        <input type="hidden" id="bookingMentorId">
+        <div>
+          <label class="block text-sm font-medium mb-1" for="bookName">Full name</label>
+          <input id="bookName" required type="text" class="w-full border border-gray-300 rounded-lg px-3 py-2.5 outline-none" placeholder="Your full name">
+          <p class="error-msg text-xs text-red-600 mt-1 hidden"></p>
+        </div>
+        <div>
+          <label class="block text-sm font-medium mb-1" for="bookEmail">Email</label>
+          <input id="bookEmail" required type="email" class="w-full border border-gray-300 rounded-lg px-3 py-2.5 outline-none" placeholder="you@christuniversity.in">
+          <p class="error-msg text-xs text-red-600 mt-1 hidden"></p>
+        </div>
+        <div class="grid grid-cols-2 gap-3">
+          <div>
+            <label class="block text-sm font-medium mb-1" for="bookDate">Date</label>
+            <input id="bookDate" required type="date" class="w-full border border-gray-300 rounded-lg px-3 py-2.5 outline-none">
+            <p class="error-msg text-xs text-red-600 mt-1 hidden"></p>
+          </div>
+          <div>
+            <label class="block text-sm font-medium mb-1" for="bookSlot">Time slot</label>
+            <select id="bookSlot" required class="w-full border border-gray-300 rounded-lg px-3 py-2.5 outline-none">
+              <option value="">Pick a date first</option>
+            </select>
+            <p class="error-msg text-xs text-red-600 mt-1 hidden"></p>
+          </div>
+        </div>
+        <div>
+          <label class="block text-sm font-medium mb-1" for="bookTopic">What do you want to discuss?</label>
+          <textarea id="bookTopic" required minlength="10" rows="3" class="w-full border border-gray-300 rounded-lg px-3 py-2.5 outline-none" placeholder="E.g. Resume review, mock PM interview…"></textarea>
+          <p class="error-msg text-xs text-red-600 mt-1 hidden"></p>
+        </div>
+        <div id="conflictWarning" class="hidden bg-red-50 border border-red-300 text-red-700 text-sm rounded-lg px-4 py-3"></div>
+        <p class="text-xs text-gray-400 flex items-center gap-1"><span class="w-3 h-3 inline-flex" id="draftSaveIcon"></span> Draft saved automatically.</p>
+        <button type="submit" class="w-full font-semibold py-3 rounded-lg hover:brightness-95 transition" style="background:var(--gold);color:var(--navy);">Confirm Booking</button>
+      </form>
+    </div>
+  </div>
+</dialog>
+
+<!-- ===== COMPARE MODAL ===== -->
+<dialog id="compareDialog" class="w-full max-w-4xl">
+  <div class="bg-white rounded-2xl overflow-hidden">
+    <div class="px-6 py-5 flex justify-between items-center" style="background:var(--navy);color:var(--cream);">
+      <h3 class="display text-xl font-semibold">Compare Shortlist</h3>
+      <button id="closeCompare" aria-label="Close compare dialog" class="w-6 h-6"><span class="icon w-full h-full" data-icon="close"></span></button>
+    </div>
+    <div class="p-6 overflow-x-auto">
+      <div id="compareTable" style="display:grid;gap:0;"></div>
+    </div>
+  </div>
+</dialog>
+
+<!-- ===== TOAST ===== -->
+<div id="toast" role="status" aria-live="polite" class="toast fixed bottom-6 left-1/2 -translate-x-1/2 px-6 py-3.5 rounded-xl shadow-2xl z-[60] flex items-center gap-3 text-sm font-medium" style="background:var(--navy);color:var(--cream);"></div>
+
+<!-- ===== FOOTER ===== -->
+<footer style="background:var(--navy);color:var(--cream);">
+  <div class="max-w-7xl mx-auto px-5 py-14 grid md:grid-cols-4 gap-10">
+    <div class="md:col-span-2">
+      <div class="flex items-center gap-2 text-lg font-semibold display mb-3">
+        <span id="footerBrandMark" class="w-7 h-7"></span> Christite Hub
+      </div>
+      <p class="text-sm max-w-sm" style="color:#A9B3C9;">A mentorship and referral network connecting Christ University students with alumni for paid 1:1 sessions, career guidance, and warm introductions.</p>
+    </div>
+    <div>
+      <p class="text-xs font-semibold uppercase tracking-wide mb-3" style="color:var(--gold);">Product</p>
+      <ul class="space-y-2 text-sm" style="color:#A9B3C9;">
+        <li><button class="hover:text-white transition" data-view="browse">Browse Mentors</button></li>
+        <li><button class="hover:text-white transition" data-view="referrals">Referrals</button></li>
+        <li><button class="hover:text-white transition" data-view="dashboard">My Dashboard</button></li>
+      </ul>
+    </div>
+    <div>
+      <p class="text-xs font-semibold uppercase tracking-wide mb-3" style="color:var(--gold);">Company</p>
+      <ul class="space-y-2 text-sm" style="color:#A9B3C9;">
+        <li><button class="hover:text-white transition" data-view="landing">How it works</button></li>
+        <li><span class="opacity-70">About Christite Hub</span></li>
+        <li><span class="opacity-70">Contact support</span></li>
+      </ul>
+    </div>
+  </div>
+  <div style="border-top:1px solid rgba(255,255,255,.1);">
+    <div class="max-w-7xl mx-auto px-5 py-5 flex flex-col sm:flex-row justify-between items-center gap-2 text-xs" style="color:#8A93A8;">
+      <p>© 2026 Christite Hub · Christ University Alumni Network, Bengaluru.</p>
+      <p>Bookings and referrals stored locally in your browser. No data leaves your device.</p>
+    </div>
+  </div>
+</footer>
+
+<!-- ============================================================
+     JAVASCRIPT
+     ============================================================ -->
+<script>
+/* ─────────── ICONS ─────────── */
+const ICONS={
+  star:(f)=>`<svg viewBox="0 0 24 24" class="w-full h-full" fill="${f?'currentColor':'none'}" stroke="currentColor" stroke-width="1.8" stroke-linejoin="round"><path d="M12 3.5l2.6 5.6 6.1.6-4.6 4.2 1.3 6-5.4-3.2-5.4 3.2 1.3-6-4.6-4.2 6.1-.6z"/></svg>`,
+  close:`<svg viewBox="0 0 24 24" class="w-full h-full" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><line x1="6" y1="6" x2="18" y2="18"/><line x1="18" y1="6" x2="6" y2="18"/></svg>`,
+  menu:`<svg viewBox="0 0 24 24" class="w-full h-full" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><line x1="4" y1="7" x2="20" y2="7"/><line x1="4" y1="12" x2="20" y2="12"/><line x1="4" y1="17" x2="20" y2="17"/></svg>`,
+  search:`<svg viewBox="0 0 24 24" class="w-full h-full" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><circle cx="11" cy="11" r="7"/><line x1="21" y1="21" x2="16.2" y2="16.2"/></svg>`,
+  sliders:`<svg viewBox="0 0 24 24" class="w-full h-full" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><line x1="4" y1="6" x2="20" y2="6"/><circle cx="9" cy="6" r="2" fill="#fff"/><line x1="4" y1="12" x2="20" y2="12"/><circle cx="15" cy="12" r="2" fill="#fff"/><line x1="4" y1="18" x2="20" y2="18"/><circle cx="11" cy="18" r="2" fill="#fff"/></svg>`,
+  sort:`<svg viewBox="0 0 24 24" class="w-full h-full" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M7 6v12M7 6l-3 3M7 6l3 3"/><path d="M17 18V6M17 18l-3-3M17 18l3-3"/></svg>`,
+  clock:`<svg viewBox="0 0 24 24" class="w-full h-full" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="8.5"/><path d="M12 7.5v5l3.2 1.8"/></svg>`,
+  check:`<svg viewBox="0 0 24 24" class="w-full h-full" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"><polyline points="5 13 9.5 17.5 19 7"/></svg>`,
+  trash:`<svg viewBox="0 0 24 24" class="w-full h-full" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M4 7h16"/><path d="M9 7V5a1 1 0 0 1 1-1h4a1 1 0 0 1 1 1v2"/><path d="M6 7l1 12a1 1 0 0 0 1 1h8a1 1 0 0 0 1-1l1-12"/></svg>`,
+  download:`<svg viewBox="0 0 24 24" class="w-full h-full" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M12 4v11"/><polyline points="7 10.5 12 15.5 17 10.5"/><path d="M5 19h14"/></svg>`,
+  arrowRight:`<svg viewBox="0 0 24 24" class="w-full h-full" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><line x1="4" y1="12" x2="19" y2="12"/><polyline points="13 6 19 12 13 18"/></svg>`,
+  info:`<svg viewBox="0 0 24 24" class="w-full h-full" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="8.5"/><line x1="12" y1="11" x2="12" y2="16"/><circle cx="12" cy="8" r="0.6" fill="currentColor" stroke="none"/></svg>`,
+  columns:`<svg viewBox="0 0 24 24" class="w-full h-full" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><rect x="4" y="5" width="6.5" height="14" rx="1.5"/><rect x="13.5" y="9" width="6.5" height="10" rx="1.5"/></svg>`,
+  target:`<svg viewBox="0 0 24 24" class="w-full h-full" fill="none" stroke="currentColor" stroke-width="1.9"><circle cx="12" cy="12" r="8.3"/><circle cx="12" cy="12" r="4.6"/><circle cx="12" cy="12" r="1.1" fill="currentColor" stroke="none"/></svg>`,
+  calendar:`<svg viewBox="0 0 24 24" class="w-full h-full" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><rect x="3.5" y="5.5" width="17" height="15" rx="2"/><line x1="3.5" y1="10" x2="20.5" y2="10"/><line x1="8" y1="3.5" x2="8" y2="7.5"/><line x1="16" y1="3.5" x2="16" y2="7.5"/></svg>`,
+  mapPin:`<svg viewBox="0 0 24 24" class="w-full h-full" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M12 2C8.13 2 5 5.13 5 9c0 5.25 7 13 7 13s7-7.75 7-13c0-3.87-3.13-7-7-7z"/><circle cx="12" cy="9" r="2.5"/></svg>`,
+  bell:`<svg viewBox="0 0 24 24" class="w-full h-full" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M18 8A6 6 0 0 0 6 8c0 7-3 9-3 9h18s-3-2-3-9"/><path d="M13.73 21a2 2 0 0 1-3.46 0"/></svg>`,
+  file:`<svg viewBox="0 0 24 24" class="w-full h-full" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M14 2H6a2 2 0 0 0-2 2v16a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V8z"/><polyline points="14 2 14 8 20 8"/></svg>`,
+  upload:`<svg viewBox="0 0 24 24" class="w-full h-full" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><polyline points="16 16 12 12 8 16"/><line x1="12" y1="12" x2="12" y2="21"/><path d="M20.39 18.39A5 5 0 0 0 18 9h-1.26A8 8 0 1 0 3 16.3"/></svg>`,
+  session:`<svg viewBox="0 0 24 24" class="w-full h-full" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M21 15a2 2 0 0 1-2 2H7l-4 4V5a2 2 0 0 1 2-2h14a2 2 0 0 1 2 2z"/></svg>`,
+};
+function iconHTML(name,f){const v=ICONS[name];return typeof v==='function'?v(f):(v||'');}
+function paintIcons(root=document){root.querySelectorAll('[data-icon]').forEach(el=>{el.innerHTML=iconHTML(el.dataset.icon,el.dataset.filled==='true');});}
+function brandMarkSVG(size=28){return`<svg width="${size}" height="${size}" viewBox="0 0 32 32"><circle cx="16" cy="16" r="14.5" fill="none" stroke="var(--gold)" stroke-width="1.4"/><circle cx="16" cy="9" r="2" fill="var(--gold)"/><circle cx="10" cy="20" r="2" fill="var(--gold)"/><circle cx="22" cy="20" r="2" fill="var(--gold)"/><line x1="16" y1="9" x2="10" y2="20" stroke="var(--gold)" stroke-width="1.2"/><line x1="16" y1="9" x2="22" y2="20" stroke="var(--gold)" stroke-width="1.2"/><line x1="10" y1="20" x2="22" y2="20" stroke="var(--gold)" stroke-width="1.2"/></svg>`;}
+
+/* ─────────── MENTOR DATA ─────────── */
+const MENTORS=[
+  {id:1,name:"Ananya Rao",company:"Razorpay",role:"Senior PM",domain:"Product Management",price:799,rating:4.8,bio:"Ex-Christ BBA, now leading payments growth at Razorpay. Loves helping juniors break into product roles.",tags:["PM Interviews","Case Studies","Resume Review"],soonestDays:1},
+  {id:2,name:"Divya Krishnan",company:"Razorpay",role:"Product Analyst",domain:"Product Management",price:549,rating:4.3,bio:"1 year into product at Razorpay after an analytics background. Great for early-career guidance.",tags:["Breaking into PM","Analytics","Resume Review"],soonestDays:1},
+  {id:3,name:"Naveen Pillai",company:"Zomato",role:"Group PM",domain:"Product Management",price:949,rating:4.9,bio:"Runs a portfolio of growth bets at Zomato. Sharp on roadmaps, prioritisation, and stakeholder management.",tags:["Roadmapping","Stakeholder Mgmt","Mock Interviews"],soonestDays:2},
+  {id:4,name:"Ishita Sharma",company:"PhonePe",role:"Associate PM",domain:"Product Management",price:599,rating:4.5,bio:"Moved into product from a business analyst role. Practical advice on metrics and first 90 days.",tags:["Breaking into PM","Metrics","Resume Review"],soonestDays:3},
+  {id:5,name:"Rahul Chawla",company:"Microsoft",role:"Senior PM",domain:"Product Management",price:1099,rating:4.7,bio:"Ships enterprise features at Microsoft. Strong on structured thinking and PM interview loops.",tags:["PM Interviews","System Thinking","Career Switch"],soonestDays:5},
+  {id:6,name:"Karthik Subramaniam",company:"Flipkart",role:"Data Scientist II",domain:"Data Science",price:599,rating:4.6,bio:"Works on recommendation systems at Flipkart. Can help with ML interview prep and portfolio projects.",tags:["ML Interviews","SQL","Portfolio Review"],soonestDays:3},
+  {id:7,name:"Pooja Reddy",company:"Myntra",role:"Data Scientist",domain:"Data Science",price:649,rating:4.5,bio:"Builds demand-forecasting models at Myntra. Good for hands-on Python and case-study practice.",tags:["ML Interviews","Python","Portfolio Review"],soonestDays:2},
+  {id:8,name:"Siddharth Rao",company:"Amazon",role:"Applied Scientist",domain:"Data Science",price:1199,rating:4.8,bio:"Research-leaning applied scientist at Amazon. Deep on ML system design and publication-grade rigor.",tags:["ML System Design","Research","Interview Prep"],soonestDays:6},
+  {id:9,name:"Neha Joshi",company:"Ola",role:"Senior Data Analyst",domain:"Data Science",price:549,rating:4.4,bio:"Transitioned from finance into analytics at Ola. Helpful for SQL fundamentals and career switches.",tags:["SQL","Dashboards","Career Switch"],soonestDays:1},
+  {id:10,name:"Manoj Kumar",company:"Google",role:"Data Scientist",domain:"Data Science",price:1299,rating:4.9,bio:"Works on search quality at Google. Rigorous on statistics and take-home case interviews.",tags:["ML Interviews","Statistics","Portfolio Review"],soonestDays:7},
+  {id:11,name:"Meera Iyer",company:"Goldman Sachs",role:"Associate, IBD",domain:"Investment Banking",price:1199,rating:4.9,bio:"2 years in M&A at Goldman Sachs. Sharp on technicals, modelling, and breaking into IB from a non-target.",tags:["Technicals","Networking","Modelling"],soonestDays:2},
+  {id:12,name:"Vikram Nair",company:"Goldman Sachs",role:"Analyst, Markets",domain:"Investment Banking",price:899,rating:4.6,bio:"Markets analyst, ex-Christ MBA. Focused on trading desk interviews and brainteasers.",tags:["Markets","Brainteasers","Networking"],soonestDays:6},
+  {id:13,name:"Aakash Bhatia",company:"JPMorgan Chase",role:"Analyst, IBD",domain:"Investment Banking",price:999,rating:4.7,bio:"Covers deals in industrials at JPMorgan. Practical on financial modelling and resume positioning.",tags:["Technicals","Modelling","Resume Review"],soonestDays:4},
+  {id:14,name:"Sharanya Pillai",company:"Morgan Stanley",role:"Associate",domain:"Investment Banking",price:1099,rating:4.8,bio:"Two-time campus recruiter for Morgan Stanley. Knows exactly what the case rounds are looking for.",tags:["Networking","Case Prep","Technicals"],soonestDays:5},
+  {id:15,name:"Devansh Mehta",company:"ICICI Bank",role:"Manager, Corporate Banking",domain:"Investment Banking",price:749,rating:4.3,bio:"Leads mid-market credit deals at ICICI. Good entry point for domestic banking careers.",tags:["Credit Analysis","Networking","Resume Review"],soonestDays:2},
+  {id:16,name:"Sneha Pillai",company:"Swiggy",role:"Lead Product Designer",domain:"UX Design",price:649,rating:4.7,bio:"Leads design at Swiggy. Portfolio reviews, design critique, and breaking into product design.",tags:["Portfolio Review","Figma","Design Critique"],soonestDays:1},
+  {id:17,name:"Kavya Menon",company:"Swiggy",role:"UX Researcher",domain:"UX Design",price:599,rating:4.4,bio:"User researcher who transitioned from psychology. Good for non-design-background folks entering UX.",tags:["UX Research","Career Switch","Portfolio Review"],soonestDays:3},
+  {id:18,name:"Arvind Suresh",company:"Adobe",role:"Senior Product Designer",domain:"UX Design",price:899,rating:4.8,bio:"Builds creative tools at Adobe. Strong on design systems and scaling a portfolio for senior roles.",tags:["Portfolio Review","Design Systems","Career Growth"],soonestDays:4},
+  {id:19,name:"Lakshmi Narayan",company:"Freshworks",role:"UX Lead",domain:"UX Design",price:699,rating:4.6,bio:"Leads a product design pod at Freshworks. Direct, practical feedback on real screens.",tags:["Design Critique","Figma","Interview Prep"],soonestDays:2},
+  {id:20,name:"Tanvi Kapoor",company:"Myntra",role:"Product Designer",domain:"UX Design",price:549,rating:4.5,bio:"Owns checkout and discovery flows at Myntra. Great first mentor for visual design fundamentals.",tags:["Portfolio Review","Visual Design","Resume Review"],soonestDays:1},
+  {id:21,name:"Rohan Mehta",company:"Deloitte",role:"Consultant",domain:"Consulting",price:699,rating:4.5,bio:"Strategy consultant who's interviewed 50+ candidates internally. Great for case interview practice.",tags:["Case Interviews","Guesstimates","CV Review"],soonestDays:4},
+  {id:22,name:"Priya Nambiar",company:"Accenture",role:"Senior Consultant",domain:"Consulting",price:649,rating:4.5,bio:"Digital transformation consultant. Helps with case prep and consulting resume structure.",tags:["Case Prep","Resume","Digital Strategy"],soonestDays:2},
+  {id:23,name:"Sanjay Bhat",company:"Deloitte",role:"Manager, Risk Advisory",domain:"Consulting",price:799,rating:4.8,bio:"Risk advisory manager, conducts internal interviews. Strong on structured thinking & frameworks.",tags:["Frameworks","Interview Prep","Risk Advisory"],soonestDays:4},
+  {id:24,name:"Ritika Desai",company:"McKinsey & Company",role:"Business Analyst",domain:"Consulting",price:1099,rating:4.9,bio:"First-year analyst at McKinsey. Recently been through the loop herself, so prep is current.",tags:["Case Interviews","Structured Thinking","Networking"],soonestDays:6},
+  {id:25,name:"Farhan Sheikh",company:"BCG",role:"Associate",domain:"Consulting",price:1199,rating:4.8,bio:"Works across consumer and tech clients at BCG. Especially strong on market sizing.",tags:["Case Prep","Market Sizing","Resume Review"],soonestDays:7},
+  {id:26,name:"Aditya Verma",company:"TCS",role:"Tech Lead",domain:"Software Engineering",price:499,rating:4.4,bio:"10 years in enterprise software at TCS. Strong on DSA fundamentals and system design basics.",tags:["DSA","System Design","Career Growth"],soonestDays:5},
+  {id:27,name:"Arjun Das",company:"Flipkart",role:"Software Engineer III",domain:"Software Engineering",price:549,rating:4.7,bio:"Backend engineer working on Flipkart's checkout systems. Mock interviews + DSA roadmap.",tags:["DSA","Backend","Mock Interviews"],soonestDays:1},
+  {id:28,name:"Yamini Krishnamurthy",company:"Uber",role:"Senior SDE",domain:"Software Engineering",price:999,rating:4.8,bio:"Works on Uber's marketplace systems. Confident guide through senior-level system design rounds.",tags:["System Design","DSA","Career Growth"],soonestDays:3},
+  {id:29,name:"Harsh Vardhan",company:"Zoho",role:"Engineering Manager",domain:"Software Engineering",price:749,rating:4.6,bio:"Manages a product engineering team at Zoho. Useful for the jump from IC to leadership.",tags:["Leadership","System Design","Mock Interviews"],soonestDays:2},
+  {id:30,name:"Christina Thomas",company:"CRED",role:"SDE II",domain:"Software Engineering",price:649,rating:4.5,bio:"Full-stack engineer at CRED. Friendly, structured mock interviews for early-career engineers.",tags:["DSA","Frontend","Resume Review"],soonestDays:1},
+];
+const TIME_SLOTS=["10:00 AM","11:30 AM","2:00 PM","4:00 PM","6:00 PM"];
+const TICKER_EVENTS=["Resume Review Workshop · June 24","Cracking PI Interviews · June 18","LinkedIn Mastery · June 12","Public Speaking Masterclass · June 21","Mock Case Interviews · June 27","Negotiation Skills Workshop · June 30"];
+
+/* Christ University Central Campus coordinates (Bengaluru) */
+const CU_LAT=12.9345,CU_LNG=77.6116;
+
+/* ─────────── API 1: LOCAL STORAGE ─────────── */
+const Store={
+  get(k,fb){try{const r=localStorage.getItem(k);return r?JSON.parse(r):fb;}catch(e){return fb;}},
+  set(k,v){try{localStorage.setItem(k,JSON.stringify(v));}catch(e){console.warn('LocalStorage write failed',e);}}
+};
+let bookings=Store.get('ch_bookings',[]);
+let referrals=Store.get('ch_referrals',[]);
+let shortlist=Store.get('ch_shortlist',[]);
+let activity=Store.get('ch_activity',[]);
+function logActivity(text){
+  activity.unshift({text,time:new Date().toISOString()});
+  Store.set('ch_activity',activity);
+  renderTimeline();
+}
+
+/* ─────────── API 2: SESSION STORAGE ─────────── */
+const Session={
+  get(k,fb=null){try{const r=sessionStorage.getItem(k);return r?JSON.parse(r):fb;}catch(e){return fb;}},
+  set(k,v){try{sessionStorage.setItem(k,JSON.stringify(v));}catch(e){console.warn('SessionStorage write failed',e);}},
+  remove(k){try{sessionStorage.removeItem(k);}catch(e){}}
+};
+
+function saveDraftToSession(){
+  const name=document.getElementById('bookName').value;
+  const email=document.getElementById('bookEmail').value;
+  const date=document.getElementById('bookDate').value;
+  const slot=document.getElementById('bookSlot').value;
+  const topic=document.getElementById('bookTopic').value;
+  const mentorId=document.getElementById('bookingMentorId').value;
+  if(name||email||date||topic){
+    Session.set('ch_booking_draft',{name,email,date,slot,topic,mentorId,savedAt:new Date().toISOString()});
+  }
+}
+function checkSessionDraft(){
+  const draft=Session.get('ch_booking_draft');
+  const notice=document.getElementById('draftNotice');
+  const noticeText=document.getElementById('draftNoticeText');
+  if(draft&&notice){
+    const mentor=MENTORS.find(m=>m.id===Number(draft.mentorId));
+    noticeText.textContent=`Booking with ${mentor?mentor.name:'a mentor'} — ${draft.date||'date TBD'} at ${draft.slot||'slot TBD'}. Saved at ${new Date(draft.savedAt).toLocaleTimeString()}.`;
+    notice.classList.remove('hidden');
+    paintIcons(notice);
+  }
+}
+function checkSessionRestoreOnLanding(){
+  const draft=Session.get('ch_booking_draft');
+  const notice=document.getElementById('sessionRestoreNotice');
+  const text=document.getElementById('sessionRestoreText');
+  if(draft&&notice){
+    const mentor=MENTORS.find(m=>m.id===Number(draft.mentorId));
+    text.textContent=`You had an in-progress booking with ${mentor?mentor.name:'a mentor'} (${draft.date||'no date'} · ${draft.slot||'no slot'}). Visit My Dashboard to restore it.`;
+    notice.style.display='block';
+    paintIcons(notice);
+  }
+}
+document.getElementById('restoreDraft')?.addEventListener('click',()=>{
+  const draft=Session.get('ch_booking_draft');
+  if(!draft)return;
+  const mentor=MENTORS.find(m=>m.id===Number(draft.mentorId));
+  if(mentor)openBookingModal(mentor.id,draft);
+});
+document.getElementById('discardDraft')?.addEventListener('click',()=>{
+  Session.remove('ch_booking_draft');
+  document.getElementById('draftNotice').classList.add('hidden');
+  showToast('Draft discarded.');
+});
+document.getElementById('clearSession')?.addEventListener('click',()=>{
+  sessionStorage.clear();
+  document.getElementById('sessionRestoreNotice').style.display='none';
+  showToast('Session data cleared.');
+});
+
+/* ─────────── API 3: GEOLOCATION ─────────── */
+function haversineKm(lat1,lng1,lat2,lng2){
+  const R=6371,dLat=(lat2-lat1)*Math.PI/180,dLng=(lng2-lng1)*Math.PI/180;
+  const a=Math.sin(dLat/2)**2+Math.cos(lat1*Math.PI/180)*Math.cos(lat2*Math.PI/180)*Math.sin(dLng/2)**2;
+  return R*2*Math.atan2(Math.sqrt(a),Math.sqrt(1-a));
+}
+const geoBanner=document.getElementById('geoBanner');
+const geoBannerText=document.getElementById('geoBannerText');
+const geoResult=document.getElementById('geoResult');
+
+function detectLocation(){
+  if(!navigator.geolocation){
+    geoResult.textContent='Geolocation is not supported by your browser.';
+    return;
+  }
+  geoResult.innerHTML=`<span class="animate-pulse">Detecting your location…</span>`;
+  document.getElementById('geoBtn').disabled=true;
+  navigator.geolocation.getCurrentPosition(
+    (pos)=>{
+      const{latitude:lat,longitude:lng}=pos.coords;
+      const dist=haversineKm(lat,lng,CU_LAT,CU_LNG);
+      const distStr=dist<1?`${Math.round(dist*1000)} m`:`${dist.toFixed(1)} km`;
+      const onCampus=dist<1.5;
+      Store.set('ch_user_location',{lat,lng,dist:dist.toFixed(2),ts:Date.now()});
+      geoResult.innerHTML=`
+        <div class="inline-flex items-center gap-2 px-3 py-2 rounded-xl text-sm font-semibold" style="background:${onCampus?'#DFF3E3':'#FFF8E8'};color:${onCampus?'#1B6B33':'#8A5B00'};">
+          <span class="w-4 h-4 inline-flex"><svg viewBox="0 0 24 24" class="w-full h-full" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M12 2C8.13 2 5 5.13 5 9c0 5.25 7 13 7 13s7-7.75 7-13c0-3.87-3.13-7-7-7z"/><circle cx="12" cy="9" r="2.5"/></svg></span>
+          ${onCampus?'You\'re on campus!':''} ${distStr} from CU Bengaluru ${onCampus?'🎓':''}
+        </div>`;
+      // Show Geo banner
+      geoBannerText.textContent=onCampus?`You're on campus at Christ University! Welcome back 🎓`:`You're ${distStr} from Christ University Central Campus, Bengaluru.`;
+      geoBanner.classList.add('show');
+      // update header badge
+      document.getElementById('headerGeoText').textContent=`${distStr} from CU`;
+      document.getElementById('headerGeoBadge').classList.remove('hidden');
+      logActivity(`Used Geolocation API — detected ${distStr} from CU Bengaluru campus.`);
+    },
+    (err)=>{
+      const msgs={1:'Location access denied. Enable location to see your distance.',2:'Location unavailable. Please try again.',3:'Request timed out. Please try again.'};
+      geoResult.textContent=msgs[err.code]||'Could not detect location.';
+      document.getElementById('geoBtn').disabled=false;
+    },
+    {enableHighAccuracy:true,timeout:10000}
+  );
+}
+document.getElementById('geoBtn').addEventListener('click',detectLocation);
+document.getElementById('dismissGeo')?.addEventListener('click',()=>geoBanner.classList.remove('show'));
+
+// Auto-detect on page load if we have a cached location
+(()=>{
+  const cached=Store.get('ch_user_location',null);
+  if(cached&&(Date.now()-cached.ts)<3600000){
+    const dist=Number(cached.dist);
+    const distStr=dist<1?`${Math.round(dist*1000)} m`:`${dist.toFixed(1)} km`;
+    document.getElementById('headerGeoText').textContent=`${distStr} from CU`;
+    document.getElementById('headerGeoBadge').classList.remove('hidden');
+  }
+})();
+
+/* ─────────── API 4: DRAG & DROP (Mentor Cards → Shortlist) ─────────── */
+function attachDragHandlers(){
+  document.querySelectorAll('#mentorGrid article').forEach(card=>{
+    card.addEventListener('dragstart',(e)=>{
+      e.dataTransfer.setData('text/plain',card.dataset.mentorId);
+      e.dataTransfer.effectAllowed='copy';
+      card.classList.add('dragging');
+    });
+    card.addEventListener('dragend',()=>card.classList.remove('dragging'));
+  });
+}
+function setupDropZone(el,onDrop){
+  el.addEventListener('dragover',(e)=>{e.preventDefault();e.dataTransfer.dropEffect='copy';el.classList.add('drag-over');});
+  el.addEventListener('dragleave',(e)=>{if(!el.contains(e.relatedTarget))el.classList.remove('drag-over');});
+  el.addEventListener('drop',(e)=>{e.preventDefault();el.classList.remove('drag-over');const id=Number(e.dataTransfer.getData('text/plain'));if(id)onDrop(id);});
+}
+setupDropZone(document.getElementById('shortlistDrop'),(id)=>addToShortlist(id));
+setupDropZone(document.getElementById('shortlistTrayDrop'),(id)=>addToShortlist(id));
+
+/* ─────────── API 5: FILE + FileReader (Resume Upload) ─────────── */
+let uploadedResume=null;
+const RESUME_MAX_BYTES=5*1024*1024; // 5 MB
+
+function handleResumeFile(file){
+  if(!file)return;
+  if(file.size>RESUME_MAX_BYTES){showToast('File too large. Max 5 MB.');return;}
+  const allowed=['application/pdf','application/msword','application/vnd.openxmlformats-officedocument.wordprocessingml.document'];
+  if(!allowed.includes(file.type)&&!file.name.match(/\.(pdf|doc|docx)$/i)){showToast('Upload a PDF or Word document.');return;}
+  
+  const reader=new FileReader();
+  reader.onload=(e)=>{
+    uploadedResume={name:file.name,size:file.size,type:file.type,dataUrl:e.target.result};
+    Session.set('ch_resume_meta',{name:file.name,size:file.size,type:file.type});
+    // Show preview
+    document.getElementById('resumeFileName').textContent=file.name;
+    document.getElementById('resumeFileSize').textContent=`${(file.size/1024).toFixed(1)} KB`;
+    document.getElementById('resumeFileNote').textContent='Resume ready to attach to your referral request.';
+    document.getElementById('resumePreview').classList.remove('hidden');
+    document.getElementById('resumeDropZone').classList.add('has-file');
+    document.getElementById('resumeDropLabel').textContent='Resume uploaded ✓';
+    paintIcons(document.getElementById('resumePreview'));
+    showToast(`Resume "${file.name}" uploaded successfully.`);
+    logActivity(`Uploaded resume: ${file.name} (${(file.size/1024).toFixed(0)} KB) via FileReader API.`);
+  };
+  reader.onerror=()=>showToast('Error reading file. Please try again.');
+  reader.readAsDataURL(file);
+}
+
+// File Drop Zone for Resume — Drag & Drop API
+const resumeZone=document.getElementById('resumeDropZone');
+resumeZone.addEventListener('dragover',(e)=>{e.preventDefault();resumeZone.classList.add('drag-over');});
+resumeZone.addEventListener('dragleave',()=>resumeZone.classList.remove('drag-over'));
+resumeZone.addEventListener('drop',(e)=>{e.preventDefault();resumeZone.classList.remove('drag-over');const f=e.dataTransfer.files[0];if(f)handleResumeFile(f);});
+resumeZone.addEventListener('keydown',(e)=>{if(e.key==='Enter'||e.key===' ')document.getElementById('resumeInput').click();});
+document.getElementById('resumePickBtn').addEventListener('click',()=>document.getElementById('resumeInput').click());
+document.getElementById('resumeInput').addEventListener('change',(e)=>{if(e.target.files[0])handleResumeFile(e.target.files[0]);});
+document.getElementById('removeResume')?.addEventListener('click',()=>{
+  uploadedResume=null;
+  Session.remove('ch_resume_meta');
+  document.getElementById('resumePreview').classList.add('hidden');
+  document.getElementById('resumeDropZone').classList.remove('has-file');
+  document.getElementById('resumeDropLabel').textContent='Drag & drop your resume here';
+  document.getElementById('resumeInput').value='';
+});
+
+/* ─────────── API 6: WEB NOTIFICATIONS ─────────── */
+function requestNotificationPermission(){
+  if(!('Notification' in window))return;
+  if(Notification.permission==='default'){
+    Notification.requestPermission().then(perm=>{
+      if(perm==='granted')showToast('Session reminders enabled!');
+    });
+  }
+}
+function sendNotification(title,body){
+  if(!('Notification' in window)||Notification.permission!=='granted')return;
+  try{new Notification(title,{body,icon:'data:image/svg+xml,<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 32 32"><circle cx="16" cy="16" r="14" fill="%2314213D"/><circle cx="16" cy="9" r="2" fill="%23C9A24B"/></svg>'});}
+  catch(e){}
+}
+
+/* ─────────── SPA VIEW SWITCHING ─────────── */
+const VIEWS=['landing','browse','referrals','dashboard','timeline'];
+function switchView(id){
+  VIEWS.forEach(v=>{
+    const el=document.getElementById('view-'+v);
+    if(el)el.classList.toggle('active',v===id);
+  });
+  document.querySelectorAll('[data-view]').forEach(el=>el.classList.toggle('active-link',el.dataset.view===id));
+  window.scrollTo({top:0,behavior:'smooth'});
+  document.getElementById('mobileDrawer').classList.add('hidden');
+  setTimeout(observeReveal,50);
+  if(id==='dashboard'){renderDashboard();checkSessionDraft();}
+  if(id==='timeline')renderTimeline();
+  if(id==='landing')checkSessionRestoreOnLanding();
+}
+document.addEventListener('click',(e)=>{
+  const btn=e.target.closest('[data-view]');
+  if(btn)switchView(btn.dataset.view);
+});
+document.getElementById('hamburger').addEventListener('click',(e)=>{
+  const drawer=document.getElementById('mobileDrawer');
+  const hidden=drawer.classList.toggle('hidden');
+  e.currentTarget.setAttribute('aria-expanded',String(!hidden));
+});
+
+/* ─────────── TOAST ─────────── */
+let toastTimer;
+function showToast(msg){
+  const t=document.getElementById('toast');
+  t.textContent=msg;t.classList.add('show');
+  clearTimeout(toastTimer);toastTimer=setTimeout(()=>t.classList.remove('show'),3200);
+}
+
+/* ─────────── MATCH SCORING ─────────── */
+function computeMatchScore(mentor,selectedDomain){
+  const ds=selectedDomain?(mentor.domain===selectedDomain?1:0.25):0.6;
+  const rs=mentor.rating/5,as=Math.max(0,1-(mentor.soonestDays/7));
+  return Math.round((ds*.5+rs*.3+as*.2)*100);
+}
+function matchRingSVG(score,size=46){
+  const r=(size-6)/2,c=2*Math.PI*r,offset=c-(Math.max(0,Math.min(100,score))/100)*c;
+  return`<svg width="${size}" height="${size}" viewBox="0 0 ${size} ${size}" class="-rotate-90"><circle cx="${size/2}" cy="${size/2}" r="${r}" stroke="#EDE6D4" stroke-width="4" fill="none"/><circle cx="${size/2}" cy="${size/2}" r="${r}" stroke="url(#goldGrad)" stroke-width="4" fill="none" stroke-linecap="round" stroke-dasharray="${c}" stroke-dashoffset="${c}" class="ring-progress" data-final-offset="${offset}"/></svg>`;
+}
+function availabilityBadge(days){
+  let cls='status-pending',label=`In ${days} days`;
+  if(days<=1){cls='status-confirmed';label=days===1?'Tomorrow':'Today';}
+  else if(days<=3){cls='status-review';}
+  return`<span class="chip ${cls} inline-flex items-center gap-1"><span class="w-3 h-3 inline-flex"><span class="icon w-full h-full" data-icon="clock"></span></span>${label}</span>`;
+}
+function debounce(fn,delay=250){let t;return(...a)=>{clearTimeout(t);t=setTimeout(()=>fn(...a),delay);};}
+
+/* ─────────── REVEAL ─────────── */
+let revealObserver;
+function observeReveal(){
+  if(revealObserver)revealObserver.disconnect();
+  revealObserver=new IntersectionObserver(entries=>{
+    entries.forEach(e=>{if(e.isIntersecting){e.target.classList.add('in-view');revealObserver.unobserve(e.target);}});
+  },{threshold:0.1});
+  document.querySelectorAll('.reveal').forEach(el=>revealObserver.observe(el));
+}
+
+/* ─────────── MENTOR GRID ─────────── */
+function renderMentors(){
+  const query=document.getElementById('searchInput').value.trim().toLowerCase();
+  const domain=document.getElementById('domainFilter').value;
+  const sortBy=document.getElementById('sortFilter').value;
+  // Save search state to Session Storage
+  Session.set('ch_last_search',{query,domain,sortBy});
+  let list=MENTORS
+    .filter(m=>!query||m.name.toLowerCase().includes(query)||m.company.toLowerCase().includes(query))
+    .filter(m=>!domain||m.domain===domain)
+    .map(m=>({...m,score:computeMatchScore(m,domain)}));
+  const sorters={'match':(a,b)=>b.score-a.score,'price-asc':(a,b)=>a.price-b.price,'price-desc':(a,b)=>b.price-a.price,'rating':(a,b)=>b.rating-a.rating,'soonest':(a,b)=>a.soonestDays-b.soonestDays};
+  list.sort(sorters[sortBy]||sorters.match);
+  const topTwoIds=[...list].sort(sorters.match).slice(0,2).map(m=>m.id);
+  const grid=document.getElementById('mentorGrid');
+  document.getElementById('resultsCount').textContent=`Showing ${list.length} of ${MENTORS.length} mentors`;
+  grid.innerHTML='';
+  if(list.length===0){grid.innerHTML=`<p class="col-span-full text-center text-gray-400 py-12">No mentors match that search.</p>`;return;}
+  list.forEach(m=>{
+    const isBest=sortBy==='match'&&topTwoIds.includes(m.id);
+    const isShortlisted=shortlist.includes(m.id);
+    const card=document.createElement('article');
+    card.className='mentor-card reveal cursor-grab';
+    card.setAttribute('draggable','true');
+    card.dataset.mentorId=m.id;
+    card.innerHTML=`
+      <div class="flex justify-between items-start gap-2">
+        <div class="flex items-center gap-2.5 min-w-0">
+          <div class="w-9 h-9 shrink-0 rounded-full flex items-center justify-center font-semibold display text-xs" style="background:var(--navy);color:var(--cream);">${m.name.split(' ').map(n=>n[0]).join('')}</div>
+          <div class="min-w-0">
+            <h3 class="font-semibold text-sm leading-tight truncate" style="color:var(--navy);">${m.name}</h3>
+            <p class="text-[11px] text-gray-500 truncate">${m.role} · ${m.company}</p>
+          </div>
+        </div>
+        <button class="shortlist-btn icon-btn shrink-0" data-id="${m.id}" aria-label="${isShortlisted?'Remove from':'Add to'} shortlist" aria-pressed="${isShortlisted}" style="${isShortlisted?'background:var(--gold);color:var(--navy);':'color:#CBD5E0;'}">
+          <span class="w-4 h-4 inline-flex"><span class="icon w-full h-full" data-icon="star" data-filled="${isShortlisted}"></span></span>
+        </button>
+      </div>
+      <div class="flex items-center justify-between gap-2">
+        <p class="chip">${m.domain}</p>
+        ${isBest?`<span class="text-[10px] font-bold whitespace-nowrap" style="color:var(--gold);">★ Best Match</span>`:''}
+      </div>
+      <div class="flex items-center gap-3 py-1">
+        <div class="relative w-[46px] h-[46px] shrink-0">${matchRingSVG(m.score)}<span class="absolute inset-0 flex items-center justify-center text-[11px] font-bold" style="color:var(--navy);">${m.score}%</span></div>
+        <div class="text-xs text-gray-500 leading-snug">
+          <p class="font-semibold text-sm" style="color:var(--navy);">₹${m.price}<span class="font-normal text-gray-400">/session</span></p>
+          <p>★ ${m.rating} rating</p>
+        </div>
+      </div>
+      <div>${availabilityBadge(m.soonestDays)}</div>
+      <div class="flex flex-wrap gap-1.5">
+        ${m.tags.slice(0,2).map(t=>`<span class="chip">${t}</span>`).join('')}
+        ${m.tags.length>2?`<span class="chip">+${m.tags.length-2}</span>`:''}
+      </div>
+      <button class="book-btn w-full text-sm font-medium py-2 rounded-lg hover:opacity-90 transition mt-1" style="background:var(--navy);color:var(--cream);" data-id="${m.id}">View &amp; Book</button>
+    `;
+    grid.appendChild(card);
+  });
+  paintIcons(grid);
+  requestAnimationFrame(()=>{
+    grid.querySelectorAll('.ring-progress').forEach(el=>{el.style.strokeDashoffset=el.dataset.finalOffset;});
+  });
+  observeReveal();
+  attachDragHandlers();
+}
+document.getElementById('searchInput').addEventListener('input',debounce(renderMentors,250));
+document.getElementById('domainFilter').addEventListener('change',renderMentors);
+document.getElementById('sortFilter').addEventListener('change',renderMentors);
+document.getElementById('mentorGrid').addEventListener('click',(e)=>{
+  const bookBtn=e.target.closest('.book-btn');if(bookBtn){openBookingModal(Number(bookBtn.dataset.id));return;}
+  const slBtn=e.target.closest('.shortlist-btn');if(slBtn)toggleShortlist(Number(slBtn.dataset.id));
+});
+
+/* ─────────── SHORTLIST ─────────── */
+function addToShortlist(id){
+  if(shortlist.includes(id)){showToast('Already in your shortlist');return;}
+  if(shortlist.length>=4){showToast('Shortlist full (max 4). Remove one first.');return;}
+  shortlist.push(id);Store.set('ch_shortlist',shortlist);renderShortlist();refreshShortlistButtons();showToast('Added to shortlist');
+}
+function removeFromShortlist(id){shortlist=shortlist.filter(s=>s!==id);Store.set('ch_shortlist',shortlist);renderShortlist();refreshShortlistButtons();}
+function toggleShortlist(id){if(shortlist.includes(id))removeFromShortlist(id);else addToShortlist(id);}
+function refreshShortlistButtons(){
+  document.querySelectorAll('#mentorGrid .shortlist-btn').forEach(btn=>{
+    const id=Number(btn.dataset.id),on=shortlist.includes(id);
+    btn.style.background=on?'var(--gold)':'';btn.style.color=on?'var(--navy)':'#CBD5E0';
+    btn.setAttribute('aria-pressed',String(on));
+    const iconEl=btn.querySelector('[data-icon="star"]');if(iconEl){iconEl.dataset.filled=String(on);paintIcons(btn);}
+  });
+}
+function shortlistRowHTML(m,removeClass){
+  return`<div class="tray-row border border-gray-200 rounded-xl p-3 flex justify-between items-start gap-2"><div class="min-w-0"><p class="font-semibold text-sm truncate" style="color:var(--navy);">${m.name}</p><p class="text-xs text-gray-500 truncate">${m.role} · ${m.company}</p><p class="text-xs mt-1" style="color:var(--navy);">₹${m.price} · ★ ${m.rating}</p></div><button class="${removeClass} icon-btn text-gray-400 hover:text-red-500 shrink-0" data-id="${m.id}" aria-label="Remove ${m.name}"><span class="w-4 h-4 inline-flex"><span class="icon w-full h-full" data-icon="close"></span></span></button></div>`;
+}
+function renderShortlist(){
+  [document.getElementById('shortlistCount'),document.getElementById('shortlistCountMobile')].forEach(el=>{if(el)el.textContent=shortlist.length;});
+  [document.getElementById('compareBtn'),document.getElementById('compareBtnTray')].forEach(btn=>{if(btn)btn.disabled=shortlist.length<2;});
+  const dropEl=document.getElementById('shortlistDrop');
+  const trayEl=document.getElementById('shortlistTrayDrop');
+  if(shortlist.length===0){
+    dropEl.innerHTML=`<p id="shortlistEmpty" class="text-sm text-gray-400 text-center mt-4">No mentors shortlisted yet.<br>Drag a card here, or tap ★.</p>`;
+    trayEl.innerHTML=`<p id="shortlistTrayEmpty" class="text-sm text-gray-400 text-center mt-10">No mentors shortlisted yet.</p>`;
+    return;
+  }
+  dropEl.innerHTML=shortlist.map(id=>{const m=MENTORS.find(x=>x.id===id);return m?shortlistRowHTML(m,'remove-shortlist'):''}).join('');
+  trayEl.innerHTML=shortlist.map(id=>{const m=MENTORS.find(x=>x.id===id);return m?shortlistRowHTML(m,'remove-shortlist-tray'):''}).join('');
+  paintIcons(dropEl);paintIcons(trayEl);
+}
+document.getElementById('shortlistDrop').addEventListener('click',(e)=>{const btn=e.target.closest('.remove-shortlist');if(btn)removeFromShortlist(Number(btn.dataset.id));});
+document.getElementById('shortlistTrayDrop').addEventListener('click',(e)=>{const btn=e.target.closest('.remove-shortlist-tray');if(btn)removeFromShortlist(Number(btn.dataset.id));});
+document.getElementById('clearShortlistBtn').addEventListener('click',()=>{shortlist=[];Store.set('ch_shortlist',shortlist);renderShortlist();refreshShortlistButtons();showToast('Shortlist cleared');});
+document.getElementById('clearShortlistBtnTray').addEventListener('click',()=>{shortlist=[];Store.set('ch_shortlist',shortlist);renderShortlist();refreshShortlistButtons();showToast('Shortlist cleared');});
+function toggleShortlistTray(open){
+  document.getElementById('shortlistTray').classList.toggle('translate-x-full',!open);
+  document.getElementById('shortlistOverlay').classList.toggle('hidden',!open);
+}
+document.getElementById('shortlistBtn').addEventListener('click',()=>toggleShortlistTray(true));
+document.getElementById('shortlistBtnMobile').addEventListener('click',()=>toggleShortlistTray(true));
+document.getElementById('closeShortlist').addEventListener('click',()=>toggleShortlistTray(false));
+document.getElementById('shortlistOverlay').addEventListener('click',()=>toggleShortlistTray(false));
+
+/* ─────────── COMPARE MODAL ─────────── */
+const compareDialog=document.getElementById('compareDialog');
+document.getElementById('compareBtn').addEventListener('click',openCompare);
+document.getElementById('compareBtnTray').addEventListener('click',openCompare);
+document.getElementById('closeCompare').addEventListener('click',()=>compareDialog.close());
+compareDialog.addEventListener('click',(e)=>{if(e.target===compareDialog)compareDialog.close();});
+function openCompare(){
+  const mentors=shortlist.map(id=>MENTORS.find(m=>m.id===id)).filter(Boolean);if(mentors.length<2)return;
+  const table=document.getElementById('compareTable');
+  table.style.gridTemplateColumns=`150px repeat(${mentors.length},minmax(170px,1fr))`;
+  const rows=[
+    {label:'Mentor',render:m=>`<div class="flex items-center gap-2"><div class="w-8 h-8 rounded-full flex items-center justify-center font-semibold display text-[11px]" style="background:var(--navy);color:var(--cream);">${m.name.split(' ').map(n=>n[0]).join('')}</div><span class="font-semibold text-sm" style="color:var(--navy);">${m.name}</span></div>`},
+    {label:'Company',render:m=>`${m.role} · ${m.company}`},
+    {label:'Domain',render:m=>`<span class="chip">${m.domain}</span>`},
+    {label:'Price',render:m=>`<span class="font-semibold" style="color:var(--navy);">₹${m.price}</span>/session`},
+    {label:'Rating',render:m=>`★ ${m.rating}`},
+    {label:'Soonest slot',render:m=>availabilityBadge(m.soonestDays)},
+    {label:'Match score',render:m=>`<span class="font-semibold" style="color:var(--navy);">${computeMatchScore(m,'')}%</span>`},
+    {label:'Top skill',render:m=>`<span class="chip">${m.tags[0]}</span>`},
+  ];
+  let html=`<div class="compare-label" style="position:sticky;top:0;z-index:1;">Compare</div>`;
+  mentors.forEach(m=>{html+=`<div class="compare-cell" style="border-bottom:1px solid #EFE9DC;position:sticky;top:0;background:#fff;z-index:1;"><div class="flex items-center justify-between"><span class="text-xs font-semibold" style="color:var(--gold);">Shortlisted</span><button class="compare-remove icon-btn text-gray-400 hover:text-red-500" data-id="${m.id}" aria-label="Remove ${m.name}"><span class="w-3.5 h-3.5 inline-flex"><span class="icon w-full h-full" data-icon="close"></span></span></button></div></div>`;});
+  rows.forEach(row=>{
+    html+=`<div class="compare-label">${row.label}</div>`;
+    mentors.forEach(m=>{html+=`<div class="compare-cell">${row.render(m)}</div>`;});
+  });
+  html+=`<div class="compare-label"></div>`;
+  mentors.forEach(m=>{html+=`<div class="compare-cell"><button class="compare-book w-full text-xs font-semibold py-2 rounded-lg hover:opacity-90 transition" style="background:var(--navy);color:var(--cream);" data-id="${m.id}">View &amp; Book</button></div>`;});
+  table.innerHTML=html;paintIcons(table);
+  if(typeof compareDialog.showModal==='function')compareDialog.showModal();else compareDialog.setAttribute('open','');
+}
+document.getElementById('compareTable').addEventListener('click',(e)=>{
+  const rm=e.target.closest('.compare-remove');if(rm){removeFromShortlist(Number(rm.dataset.id));if(shortlist.length>=2)openCompare();else compareDialog.close();return;}
+  const bb=e.target.closest('.compare-book');if(bb){compareDialog.close();openBookingModal(Number(bb.dataset.id));}
+});
+
+/* ─────────── BOOKING MODAL ─────────── */
+const bookingDialog=document.getElementById('bookingDialog');
+let activeMentor=null;
+function openBookingModal(mentorId,draftPrefill=null){
+  activeMentor=MENTORS.find(m=>m.id===mentorId);if(!activeMentor)return;
+  document.getElementById('modalMentorName').textContent=activeMentor.name;
+  document.getElementById('modalMentorRole').textContent=`${activeMentor.role} · ${activeMentor.company} · ₹${activeMentor.price}/session`;
+  document.getElementById('modalMentorBio').textContent=activeMentor.bio;
+  document.getElementById('modalTags').innerHTML=activeMentor.tags.map(t=>`<span class="chip">${t}</span>`).join('');
+  document.getElementById('bookingMentorId').value=activeMentor.id;
+  document.getElementById('bookingForm').reset();
+  document.getElementById('bookingMentorId').value=activeMentor.id;
+  clearErrors(document.getElementById('bookingForm'));
+  document.getElementById('conflictWarning').classList.add('hidden');
+  document.getElementById('bookDate').min=new Date().toISOString().split('T')[0];
+  document.getElementById('bookSlot').innerHTML=`<option value="">Pick a date first</option>`;
+  // Pre-fill from draft (Session Storage)
+  if(draftPrefill){
+    document.getElementById('bookName').value=draftPrefill.name||'';
+    document.getElementById('bookEmail').value=draftPrefill.email||'';
+    document.getElementById('bookDate').value=draftPrefill.date||'';
+    document.getElementById('bookTopic').value=draftPrefill.topic||'';
+    if(draftPrefill.date&&activeMentor){
+      const taken=bookings.filter(b=>b.mentorId===activeMentor.id&&b.date===draftPrefill.date).map(b=>b.slot);
+      const avail=TIME_SLOTS.filter(s=>!taken.includes(s));
+      document.getElementById('bookSlot').innerHTML=avail.map(s=>`<option value="${s}" ${s===draftPrefill.slot?'selected':''}>${s}</option>`).join('');
+    }
+  }
+  requestNotificationPermission();
+  if(typeof bookingDialog.showModal==='function')bookingDialog.showModal();else bookingDialog.setAttribute('open','');
+}
+document.getElementById('closeModal').addEventListener('click',()=>bookingDialog.close());
+bookingDialog.addEventListener('click',(e)=>{if(e.target===bookingDialog)bookingDialog.close();});
+document.addEventListener('keyup',(e)=>{
+  if(e.key==='Escape'&&bookingDialog.open)bookingDialog.close();
+  if(e.key==='Escape'&&compareDialog.open)compareDialog.close();
+});
+document.getElementById('bookDate').addEventListener('change',(e)=>{
+  const date=e.target.value,select=document.getElementById('bookSlot');
+  if(!date||!activeMentor){select.innerHTML=`<option value="">Pick a date first</option>`;return;}
+  const taken=bookings.filter(b=>b.mentorId===activeMentor.id&&b.date===date).map(b=>b.slot);
+  const available=TIME_SLOTS.filter(s=>!taken.includes(s));
+  select.innerHTML=available.length?available.map(s=>`<option value="${s}">${s}</option>`).join(''):`<option value="">No slots left this day</option>`;
+});
+// Auto-save draft to session as user types
+['bookName','bookEmail','bookDate','bookSlot','bookTopic'].forEach(id=>{
+  document.getElementById(id)?.addEventListener('input',saveDraftToSession);
+  document.getElementById(id)?.addEventListener('change',saveDraftToSession);
+});
+
+function clearErrors(form){
+  form.querySelectorAll('.error-msg').forEach(p=>{p.classList.add('hidden');p.textContent='';});
+  form.querySelectorAll('input,select,textarea').forEach(el=>el.classList.remove('border-red-500'));
+}
+function showError(input,message){
+  input.classList.add('border-red-500');
+  const p=input.parentElement.querySelector('.error-msg');
+  if(p){p.textContent=message;p.classList.remove('hidden');}
+}
+document.getElementById('bookingForm').addEventListener('submit',(e)=>{
+  e.preventDefault();const form=e.target;
+  clearErrors(form);document.getElementById('conflictWarning').classList.add('hidden');
+  const name=document.getElementById('bookName'),email=document.getElementById('bookEmail'),date=document.getElementById('bookDate'),slot=document.getElementById('bookSlot'),topic=document.getElementById('bookTopic');
+  let valid=true;
+  if(!name.value.trim()){showError(name,'Please enter your full name.');valid=false;}
+  if(!/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(email.value.trim())){showError(email,'Enter a valid email address.');valid=false;}
+  if(!date.value){showError(date,'Pick a date.');valid=false;}
+  else{const chosen=new Date(date.value),today=new Date();today.setHours(0,0,0,0);if(chosen<today){showError(date,'Date cannot be in the past.');valid=false;}}
+  if(!slot.value){showError(slot,'Pick an available time slot.');valid=false;}
+  if(!topic.value.trim()||topic.value.trim().length<10){showError(topic,'Tell your mentor a bit more (10+ characters).');valid=false;}
+  if(!valid)return;
+  const conflict=bookings.find(b=>b.date===date.value&&b.slot===slot.value&&b.status!=='Cancelled');
+  if(conflict){document.getElementById('conflictWarning').textContent=`You already have a session on ${date.value} at ${slot.value} (with ${conflict.mentorName}). Choose a different slot.`;document.getElementById('conflictWarning').classList.remove('hidden');return;}
+  const booking={id:Date.now(),mentorId:activeMentor.id,mentorName:activeMentor.name,company:activeMentor.company,studentName:name.value.trim(),studentEmail:email.value.trim(),date:date.value,slot:slot.value,topic:topic.value.trim(),status:'Pending',resumeAttached:!!uploadedResume};
+  bookings.push(booking);Store.set('ch_bookings',bookings);
+  Session.remove('ch_booking_draft'); // Clear session draft on success
+  logActivity(`Booked a session with ${activeMentor.name} (${activeMentor.company}) on ${date.value} at ${slot.value}.`);
+  bookingDialog.close();
+  showToast(`Booked with ${booking.mentorName}! Check My Dashboard.`);
+  sendNotification('Christite Hub — Booking Confirmed!',`Session with ${booking.mentorName} on ${booking.date} at ${booking.slot}`);
+  setTimeout(()=>downloadICS(booking),600);
+  renderDashboard();
+});
+
+/* ─────────── ICS / Blob URL API ─────────── */
+function downloadICS(booking){
+  const[time,meridiem]=booking.slot.split(' ');let[hh,mm]=time.split(':').map(Number);
+  if(meridiem==='PM'&&hh!==12)hh+=12;if(meridiem==='AM'&&hh===12)hh=0;
+  const start=new Date(`${booking.date}T${String(hh).padStart(2,'0')}:${mm}:00`);
+  const end=new Date(start.getTime()+45*60000);
+  const fmt=d=>d.toISOString().replace(/[-:]/g,'').split('.')[0]+'Z';
+  const ics=['BEGIN:VCALENDAR','VERSION:2.0','PRODID:-//Christite Hub//Session//EN','BEGIN:VEVENT',`UID:${booking.id}@ch`,`DTSTAMP:${fmt(new Date())}`,`DTSTART:${fmt(start)}`,`DTEND:${fmt(end)}`,`SUMMARY:Mentorship session with ${booking.mentorName}`,`DESCRIPTION:Topic: ${booking.topic.replace(/\n/g,' ')}`,`LOCATION:Online`,'END:VEVENT','END:VCALENDAR'].join('\r\n');
+  const blob=new Blob([ics],{type:'text/calendar;charset=utf-8'});
+  const url=URL.createObjectURL(blob);
+  const a=document.createElement('a');a.href=url;a.download=`session-${booking.mentorName.replace(/\s+/g,'_')}.ics`;
+  document.body.appendChild(a);a.click();a.remove();URL.revokeObjectURL(url);
+}
+
+/* ─────────── REFERRALS ─────────── */
+function populateMentorDropdown(){
+  const select=document.getElementById('refMentor');
+  select.innerHTML=`<option value="">Select an alumnus…</option>`+MENTORS.map(m=>`<option value="${m.id}">${m.name} — ${m.company}</option>`).join('');
+}
+document.getElementById('refMessage').addEventListener('input',(e)=>{
+  const len=e.target.value.trim().length;
+  document.getElementById('charCount').textContent=`${len} / 20 min`;
+  document.getElementById('charCount').style.color=len>=20?'var(--gold-deep)':'#9CA3AF';
+});
+document.getElementById('refCompany').addEventListener('input',()=>{
+  const typed=document.getElementById('refCompany').value.trim().toLowerCase();
+  const select=document.getElementById('refMentor');
+  const matches=typed?MENTORS.filter(m=>m.company.toLowerCase().includes(typed)):MENTORS;
+  select.innerHTML=`<option value="">Select an alumnus…</option>`+matches.map(m=>`<option value="${m.id}">${m.name} — ${m.company}</option>`).join('');
+});
+document.getElementById('referralForm').addEventListener('submit',(e)=>{
+  e.preventDefault();const form=e.target;
+  clearErrors(form);document.getElementById('duplicateWarning').classList.add('hidden');
+  const company=document.getElementById('refCompany'),role=document.getElementById('refRole'),mentor=document.getElementById('refMentor'),message=document.getElementById('refMessage');
+  let valid=true;
+  if(!company.value.trim()){showError(company,'Enter a target company.');valid=false;}
+  if(!role.value.trim()){showError(role,'Enter a target role.');valid=false;}
+  if(!mentor.value){showError(mentor,'Choose an alumnus to ask.');valid=false;}
+  if(!message.value.trim()||message.value.trim().length<20){showError(message,'Write at least 20 characters explaining your fit.');valid=false;}
+  if(!valid)return;
+  const THIRTY=30*24*60*60*1000;
+  const dup=referrals.find(r=>r.company.toLowerCase()===company.value.trim().toLowerCase()&&(Date.now()-new Date(r.createdAt).getTime())<THIRTY);
+  if(dup){document.getElementById('duplicateWarning').textContent=`You already requested a referral to ${dup.company} on ${new Date(dup.createdAt).toLocaleDateString()}. Wait before sending another.`;document.getElementById('duplicateWarning').classList.remove('hidden');return;}
+  const mentorObj=MENTORS.find(m=>m.id===Number(mentor.value));
+  const referral={id:Date.now(),company:company.value.trim(),role:role.value.trim(),mentorId:mentorObj.id,mentorName:mentorObj.name,message:message.value.trim(),status:'Requested',createdAt:new Date().toISOString(),hasResume:!!uploadedResume};
+  referrals.push(referral);Store.set('ch_referrals',referrals);
+  logActivity(`Requested a referral to ${referral.company} (${referral.role}) via ${referral.mentorName}${uploadedResume?` with resume "${uploadedResume.name}"`:'.'}`);
+  form.reset();document.getElementById('charCount').textContent='0 / 20 min';populateMentorDropdown();
+  showToast('Referral request sent!');
+  sendNotification('Christite Hub — Referral Sent',`Referral request to ${referral.company} sent to ${referral.mentorName}.`);
+  renderReferralList();renderDashboard();
+});
+function advanceReferral(id){
+  const r=referrals.find(x=>x.id===id);if(!r)return;
+  if(r.status==='Requested')r.status='In Review';
+  else if(r.status==='In Review')r.status=Math.random()>.3?'Referred':'Declined';
+  Store.set('ch_referrals',referrals);
+  logActivity(`Referral to ${r.company} moved to "${r.status}".`);
+  renderReferralList();renderDashboard();
+}
+function statusClass(status){
+  return{Pending:'status-pending',Confirmed:'status-confirmed',Completed:'status-completed',Cancelled:'status-cancelled',Requested:'status-requested','In Review':'status-review',Referred:'status-referred',Declined:'status-declined'}[status]||'status-pending';
+}
+function renderReferralList(){
+  const wrap=document.getElementById('referralList');if(!wrap)return;
+  wrap.innerHTML='';
+  if(referrals.length===0){wrap.innerHTML=`<p class="text-sm text-gray-400 border border-dashed border-gray-300 rounded-xl p-6 text-center">No referral requests yet — send your first one using the form.</p>`;return;}
+  [...referrals].reverse().forEach(r=>{
+    const card=document.createElement('article');card.className='border border-gray-100 rounded-xl p-4 shadow-sm bg-white';
+    card.innerHTML=`<div class="flex justify-between items-start mb-1"><p class="font-semibold text-sm" style="color:var(--navy);">${r.company} — ${r.role}</p><span class="text-xs font-semibold px-2 py-1 rounded-full ${statusClass(r.status)}">${r.status}</span></div><p class="text-xs text-gray-500 mb-2">via ${r.mentorName} · ${new Date(r.createdAt).toLocaleDateString()}</p>${r.hasResume?`<p class="text-xs mb-2" style="color:var(--gold-deep);">📎 Resume attached</p>`:''} ${r.status!=='Referred'&&r.status!=='Declined'?`<button class="advance-ref text-xs underline" style="color:var(--navy);" data-id="${r.id}">Simulate alumnus response →</button>`:''}`;
+    wrap.appendChild(card);
+  });
+}
+document.getElementById('referralList').addEventListener('click',(e)=>{const btn=e.target.closest('.advance-ref');if(btn)advanceReferral(Number(btn.dataset.id));});
+
+/* ─────────── DASHBOARD ─────────── */
+function renderDashboard(){
+  const sf=document.getElementById('bookingStatusFilter').value;
+  const bWrap=document.getElementById('bookingList');bWrap.innerHTML='';
+  const fb=bookings.filter(b=>!sf||b.status===sf);
+  if(fb.length===0){
+    bWrap.innerHTML=`<p class="col-span-full text-sm text-gray-400 border border-dashed border-gray-300 rounded-xl p-8 text-center">No sessions booked yet. <button class="underline" style="color:var(--navy);" data-view="browse">Browse mentors</button> to get started.</p>`;
+  }else{
+    [...fb].reverse().forEach(b=>{
+      const card=document.createElement('article');card.className='border border-gray-100 rounded-xl p-4 shadow-sm bg-white';
+      card.innerHTML=`<div class="flex justify-between items-start mb-1"><p class="font-semibold text-sm" style="color:var(--navy);">${b.mentorName}</p><span class="text-xs font-semibold px-2 py-1 rounded-full ${statusClass(b.status)}">${b.status}</span></div><p class="text-xs text-gray-500 mb-2">${b.company} · ${b.date} at ${b.slot}</p><p class="text-xs text-gray-600 mb-3">"${b.topic}"</p>${b.resumeAttached?`<p class="text-xs mb-2" style="color:var(--gold-deep);">📎 Resume was attached</p>`:''}<div class="flex gap-2 flex-wrap">${b.status==='Pending'?`<button class="confirm-booking text-xs px-3 py-1.5 rounded-lg flex items-center gap-1.5" style="background:var(--navy);color:var(--cream);" data-id="${b.id}"><span class="w-3 h-3"><span class="icon w-full h-full" data-icon="check"></span></span>Mark Confirmed</button>`:''} ${b.status!=='Cancelled'?`<button class="cancel-booking text-xs border border-red-300 text-red-600 px-3 py-1.5 rounded-lg flex items-center gap-1.5" data-id="${b.id}"><span class="w-3 h-3"><span class="icon w-full h-full" data-icon="close"></span></span>Cancel</button>`:''}<button class="ics-booking text-xs px-3 py-1.5 rounded-lg flex items-center gap-1.5" style="border:1px solid var(--gold);color:var(--navy);" data-id="${b.id}"><span class="w-3 h-3"><span class="icon w-full h-full" data-icon="download"></span></span>Add to Calendar</button></div>`;
+      bWrap.appendChild(card);
+    });
+  }
+  const rWrap=document.getElementById('dashboardReferralList');rWrap.innerHTML='';
+  if(referrals.length===0){rWrap.innerHTML=`<p class="col-span-full text-sm text-gray-400 border border-dashed border-gray-300 rounded-xl p-8 text-center">No referral requests yet. <button class="underline" style="color:var(--navy);" data-view="referrals">Request one</button>.</p>`;}
+  else{
+    [...referrals].reverse().forEach(r=>{
+      const card=document.createElement('article');card.className='border border-gray-100 rounded-xl p-4 shadow-sm bg-white';
+      card.innerHTML=`<div class="flex justify-between items-start mb-1"><p class="font-semibold text-sm" style="color:var(--navy);">${r.company} — ${r.role}</p><span class="text-xs font-semibold px-2 py-1 rounded-full ${statusClass(r.status)}">${r.status}</span></div><p class="text-xs text-gray-500">via ${r.mentorName}</p>`;
+      rWrap.appendChild(card);
+    });
+  }
+  paintIcons(bWrap);
+}
+document.getElementById('bookingStatusFilter').addEventListener('change',renderDashboard);
+document.addEventListener('click',(e)=>{
+  const cBtn=e.target.closest('.confirm-booking');
+  if(cBtn){const b=bookings.find(x=>x.id===Number(cBtn.dataset.id));if(b){b.status='Confirmed';Store.set('ch_bookings',bookings);logActivity(`Session with ${b.mentorName} confirmed.`);renderDashboard();showToast('Booking confirmed');}}
+  const xBtn=e.target.closest('.cancel-booking');
+  if(xBtn){if(confirm('Cancel this session?')){const b=bookings.find(x=>x.id===Number(xBtn.dataset.id));if(b){b.status='Cancelled';Store.set('ch_bookings',bookings);logActivity(`Session with ${b.mentorName} cancelled.`);renderDashboard();showToast('Booking cancelled');}}}
+  const iBtn=e.target.closest('.ics-booking');
+  if(iBtn){const b=bookings.find(x=>x.id===Number(iBtn.dataset.id));if(b)downloadICS(b);}
+});
+
+/* ─────────── TIMELINE ─────────── */
+function renderTimeline(){
+  const list=document.getElementById('timelineList');if(!list)return;
+  list.innerHTML='';
+  if(activity.length===0){list.innerHTML=`<li class="text-sm text-gray-400">Nothing here yet — book a session or request a referral.</li>`;return;}
+  activity.forEach(a=>{
+    const li=document.createElement('li');li.className='relative';
+    li.innerHTML=`<span class="absolute w-3 h-3 rounded-full border-2 border-white" style="left:-31px;top:4px;background:var(--gold);"></span><p class="text-sm text-gray-700">${a.text}</p><time datetime="${a.time}" class="text-xs text-gray-400">${new Date(a.time).toLocaleString()}</time>`;
+    list.appendChild(li);
+  });
+}
+
+/* ─────────── TICKER ─────────── */
+function initTicker(){
+  const track=document.getElementById('tickerTrack');
+  track.innerHTML=[...TICKER_EVENTS,...TICKER_EVENTS].map(t=>`<span class="ticker-item">${t}<span class="dot"></span></span>`).join('');
+}
+
+/* ─────────── COUNT UP ─────────── */
+function initCountUp(){
+  const obs=new IntersectionObserver((entries)=>{
+    entries.forEach(entry=>{
+      if(!entry.isIntersecting)return;
+      const el=entry.target,target=Number(el.dataset.count),duration=1200,start=performance.now();
+      function tick(now){const p=Math.min(1,(now-start)/duration),eased=1-Math.pow(1-p,3);el.textContent=Math.round(target*eased);if(p<1)requestAnimationFrame(tick);}
+      requestAnimationFrame(tick);obs.unobserve(el);
+    });
+  },{threshold:0.4});
+  document.querySelectorAll('.count-up').forEach(el=>obs.observe(el));
+}
+
+/* ─────────── HERO RING ─────────── */
+function initHeroPreviewRing(){
+  const holder=document.getElementById('heroMatchRing');if(!holder)return;
+  const label=holder.querySelector('span');
+  holder.innerHTML=matchRingSVG(96,44);
+  if(label)holder.appendChild(label);
+  requestAnimationFrame(()=>{const ring=holder.querySelector('.ring-progress');if(ring)ring.style.strokeDashoffset=ring.dataset.finalOffset;});
+}
+
+/* ─────────── BOOT ─────────── */
+document.getElementById('headerBrandMark').innerHTML=brandMarkSVG(32);
+document.getElementById('footerBrandMark').innerHTML=brandMarkSVG(26);
+document.getElementById('shortlistStarIcon').innerHTML=iconHTML('star',true);
+document.getElementById('headerGeoBadge').querySelector('#geoIcon').innerHTML=iconHTML('mapPin');
+document.getElementById('geoBannerIcon').innerHTML=iconHTML('mapPin');
+document.getElementById('resumeDropIcon').innerHTML=iconHTML('upload');
+document.getElementById('draftSaveIcon').innerHTML=iconHTML('session');
+document.getElementById('sessionNoticeIcon').innerHTML=iconHTML('session');
+document.getElementById('draftNoticeIcon').innerHTML=iconHTML('session');
+document.getElementById('hamburger').querySelector('[data-icon]').innerHTML=iconHTML('menu');
+paintIcons(document);
+
+populateMentorDropdown();
+renderMentors();
+renderShortlist();
+renderReferralList();
+renderDashboard();
+renderTimeline();
+observeReveal();
+initTicker();
+initCountUp();
+initHeroPreviewRing();
+checkSessionRestoreOnLanding();
+checkSessionDraft();
+document.querySelectorAll('[data-view="landing"]').forEach(el=>el.classList.add('active-link'));
+</script>
+</body>
+</html>
